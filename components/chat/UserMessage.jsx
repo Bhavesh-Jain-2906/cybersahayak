@@ -27,20 +27,20 @@ function UserMessage({ message }) {
         </div>
 
         {/* Message Bubble */}
-        <div className="relative rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#6366F1] via-indigo-500 to-indigo-700 dark:bg-none dark:bg-[#231936]/80 dark:backdrop-blur-md dark:border dark:border-purple-400/25 text-white dark:text-zinc-100 px-4 py-3 text-sm leading-relaxed shadow-[0_8px_22px_rgba(99,102,241,0.28)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+        <div className="relative rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#A855F7] via-purple-500 to-purple-600 dark:bg-none dark:bg-[#231936]/80 dark:backdrop-blur-md dark:border dark:border-purple-400/25 text-white dark:text-zinc-100 px-4 py-3 text-sm leading-relaxed shadow-[0_8px_22px_rgba(168,85,247,0.22)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
 
           {/* Copy Button */}
           <div className="absolute -bottom-6 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-zinc-400 hover:text-indigo-700 dark:hover:text-white p-1"
+              className="inline-flex items-center gap-1 text-[11px] text-slate-600 dark:text-zinc-400 hover:text-purple-700 dark:hover:text-white p-1"
               title="Copy message"
             >
               {copied ? (
                 <>
-                  <Check className="w-3 h-3 text-[#6366F1] dark:text-purple-300" />
-                  <span className="text-[#6366F1] dark:text-purple-300">Copied</span>
+                  <Check className="w-3 h-3 text-[#9333EA] dark:text-purple-300" />
+                  <span className="text-[#9333EA] dark:text-purple-300">Copied</span>
                 </>
               ) : (
                 <>
@@ -54,7 +54,7 @@ function UserMessage({ message }) {
       </div>
 
       {/* Avatar */}
-      <div className="w-8 h-8 rounded-full bg-indigo-50 dark:bg-[#161221]/80 border border-indigo-200 dark:border-white/15 flex items-center justify-center text-indigo-700 dark:text-purple-200 shrink-0 mt-5 shadow-[0_2px_10px_rgba(99,102,241,0.16)] dark:shadow-none">
+      <div className="w-8 h-8 rounded-full bg-purple-50 dark:bg-[#161221]/80 border border-purple-200 dark:border-white/15 flex items-center justify-center text-purple-700 dark:text-purple-200 shrink-0 mt-5 shadow-[0_2px_10px_rgba(168,85,247,0.14)] dark:shadow-none">
         <User className="w-4 h-4" />
       </div>
     </div>

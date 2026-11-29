@@ -32,7 +32,7 @@ function AssistantMessage({ message }) {
   return (
     <div className="group flex justify-start gap-3 px-4 py-3 md:px-6">
       {/* Avatar */}
-      <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#6366F1] via-indigo-500 to-indigo-700 dark:from-[#2C1F42] dark:via-[#221834] dark:to-[#161122] text-white dark:text-purple-200 flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(99,102,241,0.28)] dark:shadow-none ring-1 ring-[#6366F1]/35 dark:ring-purple-400/30 mt-1">
+      <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#C084FC] via-purple-400 to-purple-500 dark:from-[#2C1F42] dark:via-[#221834] dark:to-[#161122] text-white dark:text-purple-200 flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(168,85,247,0.25)] dark:shadow-none ring-1 ring-purple-300/60 dark:ring-purple-400/30 mt-1">
         <ShieldAlert className="w-4 h-4" />
       </div>
 
@@ -43,14 +43,14 @@ function AssistantMessage({ message }) {
             Connor
           </span>
 
-          <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.2 rounded bg-[#EEF2FF] dark:bg-purple-500/15 text-[#4338CA] dark:text-purple-200 border border-[#C7D2FE] dark:border-purple-400/25 font-semibold">
-            <ShieldCheck className="w-2.5 h-2.5 text-[#4F46E5] dark:text-purple-300" />
+          <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.2 rounded bg-purple-50 dark:bg-purple-500/15 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-400/25 font-semibold">
+            <ShieldCheck className="w-2.5 h-2.5 text-[#9333EA] dark:text-purple-300" />
             AI Guide
           </span>
 
           {hasSources && (
-            <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.2 rounded bg-[#EEF2FF] dark:bg-purple-500/15 text-[#4338CA] dark:text-purple-200 border border-[#C7D2FE] dark:border-purple-400/25 font-semibold">
-              <BookOpen className="w-2.5 h-2.5 text-[#4F46E5] dark:text-purple-300" />
+            <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.2 rounded bg-purple-50 dark:bg-purple-500/15 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-400/25 font-semibold">
+              <BookOpen className="w-2.5 h-2.5 text-[#9333EA] dark:text-purple-300" />
               RAG Verified
             </span>
           )}
@@ -67,18 +67,18 @@ function AssistantMessage({ message }) {
         </div>
 
         {/* Message Card */}
-        <div className="w-full rounded-2xl rounded-tl-sm bg-white/90 dark:bg-[#0B0914]/75 backdrop-blur-xl border border-indigo-200/80 dark:border-white/10 px-4 md:px-5 py-4 shadow-[0_6px_22px_rgba(99,102,241,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)]">
+        <div className="w-full rounded-2xl rounded-tl-sm bg-white/92 dark:bg-[#0B0914]/75 backdrop-blur-xl border border-purple-200/80 dark:border-white/10 px-4 md:px-5 py-4 shadow-[0_8px_24px_rgba(168,85,247,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)]">
           <MarkdownRenderer content={message.content} />
 
           {/* RAG Knowledge References Accordion */}
           {hasSources && (
-            <div className="mt-3.5 pt-3 border-t border-indigo-100 dark:border-purple-500/15">
+            <div className="mt-3.5 pt-3 border-t border-purple-100 dark:border-purple-500/15">
               <button
                 onClick={() => setShowSources((prev) => !prev)}
-                className="flex items-center justify-between w-full text-left text-xs font-medium text-slate-600 dark:text-purple-200/80 hover:text-[#6366F1] dark:hover:text-purple-200 transition-colors py-1"
+                className="flex items-center justify-between w-full text-left text-xs font-medium text-slate-700 dark:text-purple-200/80 hover:text-[#9333EA] dark:hover:text-purple-200 transition-colors py-1"
               >
                 <div className="flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-[#6366F1] dark:text-purple-400" />
+                  <BookOpen className="w-3.5 h-3.5 text-[#9333EA] dark:text-purple-400" />
                   <span>
                     Knowledge Base Citations ({message.retrievedSources.length} Legal{' '}
                     {message.retrievedSources.length === 1 ? 'Reference' : 'References'})
@@ -96,14 +96,14 @@ function AssistantMessage({ message }) {
                   {message.retrievedSources.map((src, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 rounded-lg bg-indigo-50/55 dark:bg-[#110D1C]/75 border border-indigo-200/70 dark:border-purple-500/20 text-slate-700 dark:text-purple-100/90"
+                      className="p-2.5 rounded-lg bg-purple-50/75 dark:bg-[#110D1C]/75 border border-purple-200/75 dark:border-purple-500/20 text-slate-700 dark:text-purple-100/90"
                     >
-                      <div className="flex items-center justify-between font-semibold text-indigo-700 dark:text-purple-300 text-[11px]">
+                      <div className="flex items-center justify-between font-semibold text-purple-800 dark:text-purple-300 text-[11px]">
                         <span>
                           {src.legalSection || 'Section'} — {src.act || 'IT Act'}
                         </span>
                         {src.score && (
-                          <span className="text-[10px] text-slate-400 dark:text-purple-200/55 font-normal">
+                          <span className="text-[10px] text-slate-500 dark:text-purple-200/55 font-normal">
                             Match: {Math.round(src.score * 100)}%
                           </span>
                         )}
@@ -124,14 +124,14 @@ function AssistantMessage({ message }) {
           )}
 
           {/* Emergency Safety Footer Reminder */}
-          <div className="mt-4 pt-3 border-t border-indigo-100 dark:border-purple-500/15 flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-purple-200/60">
+          <div className="mt-4 pt-3 border-t border-purple-100 dark:border-purple-500/15 flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-purple-200/60">
             <div className="flex items-center gap-1.5 truncate">
               <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-500 shrink-0" />
               <span className="truncate">
                 Emergency Helpline: Dial{' '}
                 <a
                   href={`tel:${APP_CONFIG.nationalHelpline}`}
-                  className="text-[#4F46E5] dark:text-purple-300 font-semibold underline hover:text-indigo-800 dark:hover:text-purple-200"
+                  className="text-[#9333EA] dark:text-purple-300 font-semibold underline hover:text-purple-900 dark:hover:text-purple-200"
                 >
                   {APP_CONFIG.nationalHelpline}
                 </a>{' '}
@@ -140,7 +140,7 @@ function AssistantMessage({ message }) {
                   href={APP_CONFIG.officialPortal}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#4F46E5] dark:text-purple-300 font-semibold underline hover:text-indigo-800 dark:hover:text-purple-200"
+                  className="text-[#9333EA] dark:text-purple-300 font-semibold underline hover:text-purple-900 dark:hover:text-purple-200"
                 >
                   cybercrime.gov.in
                 </a>
@@ -149,13 +149,13 @@ function AssistantMessage({ message }) {
 
             <button
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 text-[11px] text-slate-600 hover:text-[#4F46E5] dark:text-purple-300/65 dark:hover:text-purple-100 p-1 shrink-0"
+              className="inline-flex items-center gap-1 text-[11px] text-slate-600 hover:text-[#9333EA] dark:text-purple-300/65 dark:hover:text-purple-100 p-1 shrink-0"
               title="Copy response"
             >
               {copied ? (
                 <>
-                  <Check className="w-3 h-3 text-[#4F46E5] dark:text-purple-300" />
-                  <span className="text-[#4F46E5] dark:text-purple-300 font-medium">Copied</span>
+                  <Check className="w-3 h-3 text-[#9333EA] dark:text-purple-300" />
+                  <span className="text-[#9333EA] dark:text-purple-300 font-medium">Copied</span>
                 </>
               ) : (
                 <>

@@ -1,6 +1,6 @@
 /* Scoped theme-aware black-hole video backdrop for the main AI chat & sidebar */
 
-/* LIGHT ("WHITE") MODE: Airy white backdrop with gentle #6366F1 Indigo swirling accretion accents & clear center reading veil */
+/* LIGHT ("WHITE") MODE: Strong Pure White primary canvas + non-inverted Light Purple cosmic black hole */
 .root {
   position: absolute;
   inset: 0;
@@ -9,12 +9,7 @@
   pointer-events: none;
   user-select: none;
   isolation: isolate;
-  background: radial-gradient(
-    ellipse at 64% 46%,
-    rgba(99, 102, 241, 0.08) 0%,
-    rgba(238, 242, 255, 0.72) 42%,
-    #ffffff 82%
-  );
+  background: #ffffff;
 }
 
 .videoEl {
@@ -24,59 +19,73 @@
   height: 100%;
   object-fit: cover;
   object-position: 56% 48%;
-  filter: invert(1) hue-rotate(24deg) saturate(1.1) contrast(0.52) brightness(1.32);
-  opacity: 0.44;
+  /* Crisp non-inverted photon ring & dark dust-lane separation for balanced Light Purple screening on Strong White */
+  filter: grayscale(1) contrast(1.44) brightness(0.94);
+  opacity: 0.96;
   transform: translateZ(0);
 }
 
+/* Maps dark black-hole core & accretion lanes into Light Purple (#7E22CE / #9333EA / #C084FC) while outer cosmos transitions to Strong White */
 .colorGrade {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    circle at 66% 46%,
-    rgba(99, 102, 241, 0.24) 0%,
-    rgba(129, 140, 248, 0.14) 48%,
-    rgba(238, 242, 255, 0.28) 100%
-  );
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
-
-.ambientGlow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 68% 46%,
-    rgba(99, 102, 241, 0.16) 0%,
-    rgba(199, 210, 254, 0.18) 46%,
-    transparent 76%
+    ellipse 72% 76% at 72% 47%,
+    #7e22ce 0%,
+    #9333ea 22%,
+    #a855f7 40%,
+    #c084fc 58%,
+    #e9d5ff 74%,
+    #ffffff 90%
   );
   mix-blend-mode: screen;
   pointer-events: none;
 }
 
-/* Soft center mist & left sidebar veil guarantee dark text legibility everywhere */
+/* Soft pearlescent sheen on outer swirls */
+.ambientGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 72% 46%,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(192, 132, 252, 0.14) 42%,
+    transparent 72%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+/* Preserves Strong White primary framing (left, top, bottom disclaimer, center text cushion) while showcasing the Light Purple black hole */
 .scrim {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(
-      ellipse 52% 48% at 56% 42%,
-      rgba(255, 255, 255, 0.76) 0%,
-      rgba(255, 255, 255, 0.42) 56%,
-      transparent 100%
-    ),
     linear-gradient(
       to right,
-      rgba(255, 255, 255, 0.72) 0%,
-      rgba(238, 242, 255, 0.34) 24%,
-      transparent 48%
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.56) 24%,
+      rgba(255, 255, 255, 0.18) 40%,
+      transparent 54%
     ),
     radial-gradient(
-      ellipse 86% 78% at 62% 46%,
-      transparent 38%,
-      rgba(248, 250, 255, 0.45) 76%,
-      rgba(255, 255, 255, 0.82) 100%
+      ellipse 32% 24% at 56% 45%,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.14) 58%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 86% 80% at 68% 47%,
+      transparent 56%,
+      rgba(255, 255, 255, 0.42) 84%,
+      rgba(255, 255, 255, 0.88) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.48) 0%,
+      transparent 12%,
+      transparent 82%,
+      rgba(255, 255, 255, 0.86) 100%
     );
   pointer-events: none;
 }

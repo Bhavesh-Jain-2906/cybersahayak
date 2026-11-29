@@ -44,10 +44,10 @@ export default function MessageComposer() {
 
   return (
     <div className="relative z-10 w-full max-w-4xl mx-auto px-3 sm:px-4 pb-3 pt-2">
-      {/* Input box with frosted glass translucency in light & dark mode */}
+      {/* Input box with frosted white-and-pink glass translucency in light mode & dark noir in dark mode */}
       <form
         onSubmit={handleSubmit}
-        className="relative flex flex-col rounded-2xl bg-white/90 dark:bg-[#0B0914]/75 backdrop-blur-xl border border-indigo-200/85 dark:border-white/10 shadow-[0_10px_32px_rgba(99,102,241,0.12)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] focus-within:border-[#6366F1] focus-within:dark:border-purple-400/50 focus-within:ring-2 focus-within:ring-[#6366F1]/25 focus-within:dark:ring-purple-500/20 transition-all duration-200"
+        className="relative flex flex-col rounded-2xl bg-gradient-to-br from-white/95 via-[#FFF3F8]/92 to-[#FCE7F3]/85 dark:bg-none dark:bg-[#0B0914]/75 backdrop-blur-xl border border-pink-200/90 dark:border-white/10 shadow-[0_10px_32px_rgba(244,114,182,0.15),0_4px_16px_rgba(168,85,247,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] focus-within:border-pink-400 focus-within:dark:border-purple-400/50 focus-within:ring-2 focus-within:ring-pink-300/35 focus-within:dark:ring-purple-500/20 transition-all duration-200"
       >
         <div className="flex items-end gap-2 p-3">
           <textarea
@@ -67,8 +67,8 @@ export default function MessageComposer() {
             disabled={!input.trim() || isLoading}
             className={`flex items-center justify-center w-9 h-9 rounded-xl transition-all shrink-0 ${
               input.trim() && !isLoading
-                ? 'bg-gradient-to-r from-[#6366F1] via-indigo-500 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 dark:bg-none dark:bg-[#F4F4F5] dark:hover:bg-white text-white dark:text-[#09090B] shadow-[0_6px_18px_rgba(99,102,241,0.34)] dark:shadow-none active:scale-95'
-                : 'bg-indigo-50/80 dark:bg-white/5 text-slate-400 dark:text-zinc-600 cursor-not-allowed border border-indigo-200/50 dark:border-white/10'
+                ? 'bg-gradient-to-r from-[#EC4899] via-[#C084FC] to-[#9333EA] hover:from-[#DB2777] hover:to-[#7E22CE] dark:bg-none dark:bg-[#F4F4F5] dark:hover:bg-white text-white dark:text-[#09090B] shadow-[0_6px_18px_rgba(236,72,153,0.28)] dark:shadow-none active:scale-95'
+                : 'bg-gradient-to-br from-pink-50 to-purple-50 dark:bg-none dark:bg-white/5 text-pink-400 dark:text-zinc-600 cursor-not-allowed border border-pink-200/85 dark:border-white/10'
             }`}
             title="Send message (Enter)"
             aria-label="Send message"
@@ -78,9 +78,9 @@ export default function MessageComposer() {
         </div>
 
         {/* Keyboard hints & safe notice */}
-        <div className="flex items-center justify-between px-3.5 py-1.5 border-t border-indigo-100/90 dark:border-white/10 text-[11px] text-slate-600 dark:text-zinc-400">
+        <div className="flex items-center justify-between px-3.5 py-1.5 border-t border-pink-100 dark:border-white/10 bg-gradient-to-r from-white/50 via-[#FDF2F8]/80 to-white/50 dark:bg-none rounded-b-2xl text-[11px] text-slate-600 dark:text-zinc-400">
           <div className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#4F46E5] dark:text-purple-400 shrink-0" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#DB2777] dark:text-purple-400 shrink-0" />
             <span className="hidden sm:inline">Zero-Credential Policy: Never disclose PINs, OTPs or Passwords</span>
             <span className="sm:hidden">Never share OTPs or PINs</span>
           </div>
@@ -95,14 +95,14 @@ export default function MessageComposer() {
       </form>
 
       {/* Legal & Educational Disclaimer */}
-      <p className="mt-2 text-center text-[11px] text-slate-700 dark:text-zinc-400">
+      <p className="mt-2 text-center text-[11px] text-slate-700 dark:text-zinc-400 drop-shadow-[0_1px_6px_rgba(255,255,255,0.95)] dark:drop-shadow-none">
         Connor is an informational guidance tool. For active financial fraud, dial{' '}
         <span className="font-semibold text-slate-900 dark:text-zinc-200">1930</span> or visit{' '}
         <a
           href="https://cybercrime.gov.in"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#4F46E5] dark:text-purple-300 font-semibold underline underline-offset-2 hover:text-indigo-800 dark:hover:text-purple-200"
+          className="text-[#9333EA] dark:text-purple-300 font-semibold underline underline-offset-2 hover:text-purple-900 dark:hover:text-purple-200"
         >
           cybercrime.gov.in
         </a>
