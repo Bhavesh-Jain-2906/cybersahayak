@@ -270,7 +270,7 @@ export function AuthProvider({ children }) {
         requiresEmailVerification: true,
         email: cleanEmail,
         user: data.user,
-        message: `Activation link sent to ${cleanEmail}! Click the one-time link in your Gmail inbox to activate your account.`,
+        message: `Activation link sent to ${cleanEmail}! Open the verification link in your Gmail inbox on any device to verify your account, then sign in.`,
       };
     } catch (err) {
       return { success: false, error: err.message || 'An unexpected error occurred during sign up.' };
@@ -329,7 +329,7 @@ export function AuthProvider({ children }) {
 
       return {
         success: true,
-        message: `Password reset link sent to ${cleanEmail}. Check your inbox and open the link in this browser to choose a new password.`,
+        message: `Password reset link sent to ${cleanEmail}. Open the link in your inbox from any device or browser to set a new password.`,
       };
     } catch (err) {
       return { success: false, error: err.message || 'Failed to send password reset email.' };

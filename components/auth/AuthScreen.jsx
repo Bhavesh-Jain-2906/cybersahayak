@@ -185,6 +185,7 @@ export default function AuthScreen() {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const urlMode = params.get('mode');
     const resetStatus = params.get('reset');
+    const verifiedStatus = params.get('verified');
     const authError =
       params.get('auth_error') ||
       params.get('error_description') ||
@@ -197,6 +198,9 @@ export default function AuthScreen() {
     if (resetStatus === 'success') {
       setMode('login');
       setSuccessNotice('Password changed! Sign in below with your email and new password.');
+    } else if (verifiedStatus === '1') {
+      setMode('login');
+      setSuccessNotice('Email verified! Your Connor account is active — sign in below with your email and password.');
     }
     if (authError) {
       const normalized = authError.toLowerCase();
@@ -207,7 +211,7 @@ export default function AuthScreen() {
       );
     }
 
-    if (urlMode || resetStatus || params.get('auth_error') || params.get('error_description') || hashParams.get('error')) {
+    if (urlMode || resetStatus || verifiedStatus || params.get('auth_error') || params.get('error_description') || hashParams.get('error')) {
       window.history.replaceState({}, '', window.location.pathname);
     }
   }, []);
