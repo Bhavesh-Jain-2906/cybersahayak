@@ -3,18 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ShieldCheck,
-  Lock,
-  KeyRound,
-  Eye,
-  EyeOff,
-  Loader2,
-  AlertCircle,
-  CheckCircle2,
-  ArrowLeft,
-  ArrowRight,
-} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { APP_CONFIG } from '@/lib/constants';
 import styles from './AuthScreen.module.css';
@@ -109,26 +97,20 @@ export default function UpdatePasswordView() {
           />
 
           <div className="flex items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#9333EA]/[0.14] border border-[#A855F7]/25 text-[10px] font-medium tracking-wider uppercase text-[#E9D5FF]">
-              <ShieldCheck className="w-3 h-3 text-[#C084FC]" />
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#9333EA]/[0.14] border border-[#A855F7]/25 text-[10px] font-medium tracking-wider uppercase text-[#E9D5FF]">
               {APP_CONFIG.name} Account Recovery
             </span>
           </div>
 
           {passwordChanged ? (
             <div className="space-y-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex items-center justify-center w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 shrink-0">
-                  <CheckCircle2 className="w-5 h-5" />
-                </div>
-                <div>
-                  <h1 className="text-xl font-semibold text-white tracking-[-0.02em]">
-                    Password changed
-                  </h1>
-                  <p className="text-xs text-emerald-300/90 mt-0.5">
-                    Your account password has been updated.
-                  </p>
-                </div>
+              <div>
+                <h1 className="text-xl font-semibold text-white tracking-[-0.02em]">
+                  Password changed
+                </h1>
+                <p className="text-xs text-emerald-300/90 mt-0.5">
+                  Your account password has been updated.
+                </p>
               </div>
 
               <div className="p-3.5 rounded-[8px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-xs leading-relaxed">
@@ -140,10 +122,9 @@ export default function UpdatePasswordView() {
               <Link
                 href="/?reset=success"
                 onClick={() => clearRecoveryMode()}
-                className="w-full flex items-center justify-center gap-2 h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs sm:text-[13px] transition-colors"
+                className="w-full flex items-center justify-center h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs sm:text-[13px] transition-colors"
               >
-                <span>Click here to Login</span>
-                <ArrowRight className="w-4 h-4" />
+                Click here to Login
               </Link>
             </div>
           ) : loading ? (
@@ -154,9 +135,8 @@ export default function UpdatePasswordView() {
               <p className="text-xs text-[#A1A1AA] mt-1 mb-5">
                 Verify your reset link to choose a new password.
               </p>
-              <div className="py-8 flex flex-col items-center justify-center gap-3 text-xs text-[#D8B4FE]">
-                <Loader2 className="w-5 h-5 animate-spin text-[#C084FC]" />
-                <span>Verifying recovery session...</span>
+              <div className="py-8 flex items-center justify-center text-xs text-[#D8B4FE] animate-pulse">
+                Verifying recovery session...
               </div>
             </>
           ) : !user ? (
@@ -168,19 +148,15 @@ export default function UpdatePasswordView() {
                 We could not verify an active recovery session for this link.
               </p>
               <div className="space-y-4">
-                <div className="p-3.5 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                  <span>
-                    This password reset link is invalid or has expired. Please request a fresh reset link.
-                  </span>
+                <div className="p-3.5 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs">
+                  This password reset link is invalid or has expired. Please request a fresh reset link.
                 </div>
                 <button
                   type="button"
                   onClick={handleBackToForgot}
-                  className="w-full flex items-center justify-center gap-2 h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs transition-colors"
+                  className="w-full flex items-center justify-center h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs transition-colors"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Request a New Reset Link</span>
+                  Request a New Reset Link
                 </button>
               </div>
             </>
@@ -196,9 +172,8 @@ export default function UpdatePasswordView() {
               </p>
 
               {errorMessage && (
-                <div className="mb-4 p-3 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                  <span>{errorMessage}</span>
+                <div className="mb-4 p-3 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs">
+                  {errorMessage}
                 </div>
               )}
 
@@ -215,13 +190,12 @@ export default function UpdatePasswordView() {
                         }`}
                       >
                         {newPassword.length >= 6
-                          ? `✓ ${newPassword.length} chars`
+                          ? `${newPassword.length} chars`
                           : `${newPassword.length}/6 min`}
                       </span>
                     )}
                   </div>
                   <div className="relative flex items-center">
-                    <Lock className="w-4 h-4 absolute left-3.5 text-[#71717A] pointer-events-none" />
                     <input
                       id="recovery-password"
                       type={showPassword ? 'text' : 'password'}
@@ -232,15 +206,15 @@ export default function UpdatePasswordView() {
                       }}
                       placeholder="Minimum 6 characters"
                       autoComplete="new-password"
-                      className="w-full pl-10 pr-10 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/60 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:border-[#A855F7]/65 transition-colors"
+                      className="w-full pl-3.5 pr-14 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/60 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:border-[#A855F7]/65 transition-colors"
                     />
                     <button
                       type="button"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 text-[#A1A1AA] hover:text-[#D8B4FE] p-1"
+                      className="absolute right-2.5 text-[11px] font-medium text-[#A1A1AA] hover:text-[#D8B4FE] px-1.5 py-0.5"
                     >
-                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      {showPassword ? 'Hide' : 'Show'}
                     </button>
                   </div>
                 </div>
@@ -256,40 +230,30 @@ export default function UpdatePasswordView() {
                           newPassword === confirmPassword ? 'text-emerald-400' : 'text-[#A1A1AA]'
                         }`}
                       >
-                        {newPassword === confirmPassword ? '✓ Match' : 'Must match'}
+                        {newPassword === confirmPassword ? 'Match' : 'Must match'}
                       </span>
                     )}
                   </div>
-                  <div className="relative flex items-center">
-                    <KeyRound className="w-4 h-4 absolute left-3.5 text-[#71717A] pointer-events-none" />
-                    <input
-                      id="recovery-confirm"
-                      type={showPassword ? 'text' : 'password'}
-                      value={confirmPassword}
-                      onChange={(e) => {
-                        setConfirmPassword(e.target.value);
-                        if (errorMessage) setErrorMessage('');
-                      }}
-                      placeholder="Re-enter your new password"
-                      autoComplete="new-password"
-                      className="w-full pl-10 pr-4 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/60 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:border-[#A855F7]/65 transition-colors"
-                    />
-                  </div>
+                  <input
+                    id="recovery-confirm"
+                    type={showPassword ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      if (errorMessage) setErrorMessage('');
+                    }}
+                    placeholder="Re-enter your new password"
+                    autoComplete="new-password"
+                    className="w-full px-3.5 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/60 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:border-[#A855F7]/65 transition-colors"
+                  />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full flex items-center justify-center gap-2 h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs transition-colors disabled:opacity-50"
+                  className="w-full flex items-center justify-center h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs transition-colors disabled:opacity-50"
                 >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-[#09090B]" />
-                      <span>Updating Password...</span>
-                    </>
-                  ) : (
-                    <span>Save New Password</span>
-                  )}
+                  {submitting ? 'Updating Password...' : 'Save New Password'}
                 </button>
               </form>
 

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, memo } from 'react';
-import { User, Copy, Check } from 'lucide-react';
 import { formatMessageTime } from '@/lib/dateUtils';
 
 function UserMessage({ message }) {
@@ -34,19 +33,13 @@ function UserMessage({ message }) {
           <div className="absolute -bottom-6 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 text-[11px] text-slate-600 dark:text-zinc-400 hover:text-purple-700 dark:hover:text-white p-1"
+              className="text-[11px] text-slate-600 dark:text-zinc-400 hover:text-purple-700 dark:hover:text-white p-1"
               title="Copy message"
             >
               {copied ? (
-                <>
-                  <Check className="w-3 h-3 text-[#9333EA] dark:text-purple-300" />
-                  <span className="text-[#9333EA] dark:text-purple-300">Copied</span>
-                </>
+                <span className="text-[#9333EA] dark:text-purple-300 font-medium">Copied</span>
               ) : (
-                <>
-                  <Copy className="w-3 h-3" />
-                  <span>Copy</span>
-                </>
+                <span>Copy</span>
               )}
             </button>
           </div>
@@ -54,8 +47,8 @@ function UserMessage({ message }) {
       </div>
 
       {/* Avatar */}
-      <div className="w-8 h-8 rounded-full bg-purple-50 dark:bg-[#161221]/80 border border-purple-200 dark:border-white/15 flex items-center justify-center text-purple-700 dark:text-purple-200 shrink-0 mt-5 shadow-[0_2px_10px_rgba(168,85,247,0.14)] dark:shadow-none">
-        <User className="w-4 h-4" />
+      <div className="w-8 h-8 rounded-full bg-purple-50 dark:bg-[#161221]/80 border border-purple-200 dark:border-white/15 flex items-center justify-center text-xs font-bold text-purple-700 dark:text-purple-200 shrink-0 mt-5 shadow-[0_2px_10px_rgba(168,85,247,0.14)] dark:shadow-none">
+        Y
       </div>
     </div>
   );

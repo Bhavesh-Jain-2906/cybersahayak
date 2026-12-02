@@ -3,7 +3,6 @@
 import React from 'react';
 import { groupConversationsByDate } from '@/lib/dateUtils';
 import ConversationItem from './ConversationItem';
-import { SearchX, MessagesSquare, Loader2 } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
 
 export default function ChatHistoryList() {
@@ -12,8 +11,7 @@ export default function ChatHistoryList() {
   if (isDbLoading && filteredConversations.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-        <Loader2 className="w-5 h-5 text-[#A855F7] dark:text-purple-400 animate-spin mb-2" />
-        <p className="text-xs text-slate-400 dark:text-zinc-400">Loading conversations...</p>
+        <p className="text-xs text-slate-500 dark:text-zinc-400 animate-pulse">Loading conversations...</p>
       </div>
     );
   }
@@ -22,7 +20,6 @@ export default function ChatHistoryList() {
     if (searchQuery.trim()) {
       return (
         <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
-          <SearchX className="w-8 h-8 text-slate-400 dark:text-slate-500 mb-2" />
           <p className="text-xs font-medium text-slate-600 dark:text-slate-400">No matching conversations</p>
           <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Try searching with a different term</p>
         </div>
@@ -31,7 +28,6 @@ export default function ChatHistoryList() {
 
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-        <MessagesSquare className="w-8 h-8 text-slate-400 dark:text-slate-600 mb-2 stroke-1" />
         <p className="text-xs font-medium text-slate-600 dark:text-slate-400">No conversations yet</p>
         <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Start a new chat to get cybercrime guidance</p>
       </div>

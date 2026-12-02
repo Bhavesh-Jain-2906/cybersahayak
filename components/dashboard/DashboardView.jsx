@@ -1,23 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  ShieldAlert,
-  ShieldCheck,
-  CreditCard,
-  MailWarning,
-  KeyRound,
-  UserX,
-  PhoneCall,
-  ExternalLink,
-  BookOpen,
-  ArrowRight,
-  Sparkles,
-  HelpCircle,
-  FileCheck2,
-  Lock,
-  LayoutDashboard,
-} from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
 import { AWARENESS_ARTICLES } from '@/lib/awarenessData';
 import { APP_CONFIG } from '@/lib/constants';
@@ -48,15 +31,13 @@ export default function DashboardView() {
       <ViewHeader
         title="Cyber Protection Hub"
         subtitle="Threat intelligence, quick AI assistance, and security overview"
-        icon={LayoutDashboard}
       />
       <div className="flex-1 overflow-y-auto text-slate-900 dark:text-slate-100 p-4 md:p-8 scrollbar-thin">
         <div className="max-w-5xl mx-auto space-y-8 animate-fade-in">
         {/* Welcome Header */}
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#A855F7] via-purple-500 to-purple-600 dark:from-blue-600 dark:via-blue-700 dark:to-indigo-800 p-6 md:p-8 text-white shadow-[0_14px_34px_rgba(168,85,247,0.22)] dark:shadow-cool-blue-lg">
           <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs font-semibold mb-3">
-              <ShieldCheck className="w-3.5 h-3.5 text-purple-100 dark:text-blue-200" />
+            <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs font-semibold mb-3">
               <span>Connor Protection Hub</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
@@ -69,33 +50,25 @@ export default function DashboardView() {
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 onClick={() => setActiveView('chat')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-purple-800 dark:text-blue-700 font-semibold text-xs md:text-sm hover:bg-purple-50 dark:hover:bg-blue-50 transition-all shadow-md active:scale-95"
+                className="inline-flex items-center px-4 py-2 rounded-xl bg-white text-purple-800 dark:text-blue-700 font-semibold text-xs md:text-sm hover:bg-purple-50 dark:hover:bg-blue-50 transition-all shadow-md active:scale-95"
               >
-                <Sparkles className="w-4 h-4 text-[#9333EA] dark:text-blue-600" />
                 <span>Open AI Assistant</span>
               </button>
 
               <button
                 onClick={() => setActiveView('quiz')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 dark:bg-blue-500/30 dark:hover:bg-blue-500/40 border border-white/25 text-white font-semibold text-xs md:text-sm transition-all active:scale-95"
+                className="inline-flex items-center px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 dark:bg-blue-500/30 dark:hover:bg-blue-500/40 border border-white/25 text-white font-semibold text-xs md:text-sm transition-all active:scale-95"
               >
-                <HelpCircle className="w-4 h-4" />
                 <span>Take Safety Quiz</span>
               </button>
 
               <a
                 href={`tel:${APP_CONFIG.nationalHelpline}`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold text-xs md:text-sm hover:bg-amber-500/30 transition-all"
+                className="inline-flex items-center px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold text-xs md:text-sm hover:bg-amber-500/30 transition-all"
               >
-                <PhoneCall className="w-3.5 h-3.5" />
                 <span>Helpline: 1930</span>
               </a>
             </div>
-          </div>
-
-          {/* Decorative glowing background shield */}
-          <div className="absolute -right-8 -bottom-8 opacity-15 pointer-events-none">
-            <ShieldAlert className="w-72 h-72 text-white" />
           </div>
         </div>
 
@@ -152,8 +125,7 @@ export default function DashboardView() {
 
         {/* Quick Question Bar */}
         <div className="rounded-2xl bg-white dark:bg-[#03060f] border border-purple-200/75 dark:border-blue-900/40 p-4 md:p-5 shadow-[0_4px_18px_rgba(168,85,247,0.06)] dark:shadow-vanta-card">
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="w-4 h-4 text-[#9333EA] dark:text-blue-500" />
+          <div className="mb-2">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Quick Ask Connor AI
             </h3>
@@ -189,10 +161,9 @@ export default function DashboardView() {
             </div>
             <button
               onClick={() => setActiveView('awareness')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#9333EA] dark:text-blue-400 hover:underline"
+              className="text-xs font-semibold text-[#9333EA] dark:text-blue-400 hover:underline"
             >
-              <span>View all {AWARENESS_ARTICLES.length} guides</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              View all {AWARENESS_ARTICLES.length} guides
             </button>
           </div>
 
@@ -220,9 +191,8 @@ export default function DashboardView() {
                 <p className="mt-1 text-xs text-slate-500 dark:text-blue-200/60 line-clamp-2 leading-relaxed">
                   {article.summary}
                 </p>
-                <div className="mt-3 flex items-center gap-1 text-xs font-medium text-[#9333EA] dark:text-blue-400 group-hover:translate-x-1 transition-transform">
-                  <span>Read guide</span>
-                  <ArrowRight className="w-3 h-3" />
+                <div className="mt-3 text-xs font-medium text-[#9333EA] dark:text-blue-400 group-hover:translate-x-1 transition-transform">
+                  Read guide
                 </div>
               </div>
             ))}
@@ -233,9 +203,8 @@ export default function DashboardView() {
         <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-blue-950 p-6 text-white border border-blue-900/50 shadow-cool-blue">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
-                <ShieldAlert className="w-4 h-4" />
-                <span>Official Indian Cybercrime Channels</span>
+              <div className="text-xs font-semibold text-amber-400">
+                Official Indian Cybercrime Channels
               </div>
               <h3 className="text-lg font-bold">Have you encountered active fraud or financial theft?</h3>
               <p className="text-xs text-blue-200/70 max-w-xl">

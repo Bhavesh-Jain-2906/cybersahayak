@@ -1,13 +1,12 @@
 'use client';
 
 import React from 'react';
-import { ShieldAlert } from 'lucide-react';
 
 export default function LoadingIndicator() {
   return (
     <div className="flex justify-start gap-3 px-4 py-3 md:px-6 animate-fade-in">
-      <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#6366F1] via-indigo-500 to-indigo-700 dark:from-[#2C1F42] dark:via-[#221834] dark:to-[#161122] text-white dark:text-purple-200 flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(99,102,241,0.28)] dark:shadow-none ring-1 ring-[#6366F1]/35 dark:ring-purple-400/30">
-        <ShieldAlert className="w-4 h-4 animate-pulse" />
+      <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#C084FC] via-purple-400 to-purple-500 dark:from-[#2C1F42] dark:via-[#221834] dark:to-[#161122] text-white dark:text-purple-200 flex items-center justify-center text-xs font-bold shrink-0 shadow-[0_4px_12px_rgba(168,85,247,0.28)] dark:shadow-none ring-1 ring-purple-300/60 dark:ring-purple-400/30">
+        C
       </div>
 
       <div className="flex flex-col items-start">

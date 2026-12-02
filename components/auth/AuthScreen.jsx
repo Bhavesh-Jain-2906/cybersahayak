@@ -1,20 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  ShieldCheck,
-  Lock,
-  Mail,
-  User,
-  Eye,
-  EyeOff,
-  Loader2,
-  AlertCircle,
-  CheckCircle2,
-  KeyRound,
-  ArrowLeft,
-  RefreshCw,
-} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { APP_CONFIG } from '@/lib/constants';
 import styles from './AuthScreen.module.css';
@@ -421,8 +407,7 @@ export default function AuthScreen() {
           {/* Left Column: Cool-Purple Editorial Hero, Summary & Minimal Stat Bar */}
           <div className="order-1 lg:col-span-7 lg:self-start lg:pt-2 lg:pr-8 text-center lg:text-left animate-fade-in">
             {/* Minimal Eyebrow Tag */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#9333EA]/[0.12] border border-[#A855F7]/25 backdrop-blur-md mb-6 sm:mb-7">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C084FC] animate-pulse" />
+            <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#9333EA]/[0.12] border border-[#A855F7]/25 backdrop-blur-md mb-6 sm:mb-7">
               <span className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#E9D5FF]">
                 AI Cybercrime Guidance Platform
               </span>
@@ -484,9 +469,8 @@ export default function AuthScreen() {
                   <button
                     type="button"
                     onClick={() => switchMode('login')}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#C084FC] hover:text-[#E9D5FF] mb-3 transition-colors focus:outline-none"
+                    className="inline-flex items-center text-[11px] font-medium text-[#C084FC] hover:text-[#E9D5FF] mb-3 transition-colors focus:outline-none"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Sign In</span>
                   </button>
                 )}
@@ -537,25 +521,21 @@ export default function AuthScreen() {
 
               {/* Success Banner */}
               {successNotice && (
-                <div className="mb-3.5 p-3 rounded-[8px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-start gap-2.5 animate-fade-in">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <div className="flex-1 space-y-1.5">
+                <div className="mb-3.5 p-3 rounded-[8px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs animate-fade-in">
+                  <div className="space-y-1.5">
                     <p>{successNotice}</p>
                     {pendingConfirmationEmail && (
                       <button
                         type="button"
                         onClick={handleResendConfirmation}
                         disabled={resendingConfirmation || linkCooldown > 0}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200 hover:text-white underline underline-offset-2 disabled:opacity-50"
+                        className="text-[11px] font-medium text-emerald-200 hover:text-white underline underline-offset-2 disabled:opacity-50"
                       >
-                        <RefreshCw className={`w-3 h-3 ${resendingConfirmation ? 'animate-spin' : ''}`} />
-                        <span>
-                          {resendingConfirmation
-                            ? 'Resending...'
-                            : linkCooldown > 0
-                              ? `Resend confirmation link in ${linkCooldown}s`
-                              : 'Resend confirmation link'}
-                        </span>
+                        {resendingConfirmation
+                          ? 'Resending...'
+                          : linkCooldown > 0
+                            ? `Resend confirmation link in ${linkCooldown}s`
+                            : 'Resend confirmation link'}
                       </button>
                     )}
                   </div>
@@ -564,25 +544,21 @@ export default function AuthScreen() {
 
               {/* Error Banner */}
               {errorMessage && (
-                <div className="mb-3.5 p-3 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs flex items-start gap-2.5 animate-fade-in">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                  <div className="flex-1 space-y-1.5">
+                <div className="mb-3.5 p-3 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs animate-fade-in">
+                  <div className="space-y-1.5">
                     <p>{errorMessage}</p>
                     {pendingConfirmationEmail && (
                       <button
                         type="button"
                         onClick={handleResendConfirmation}
                         disabled={resendingConfirmation || linkCooldown > 0}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-red-100 hover:text-white underline underline-offset-2 disabled:opacity-50"
+                        className="text-[11px] font-medium text-red-100 hover:text-white underline underline-offset-2 disabled:opacity-50"
                       >
-                        <RefreshCw className={`w-3 h-3 ${resendingConfirmation ? 'animate-spin' : ''}`} />
-                        <span>
-                          {resendingConfirmation
-                            ? 'Resending...'
-                            : linkCooldown > 0
-                              ? `Resend confirmation link in ${linkCooldown}s`
-                              : 'Resend confirmation link'}
-                        </span>
+                        {resendingConfirmation
+                          ? 'Resending...'
+                          : linkCooldown > 0
+                            ? `Resend confirmation link in ${linkCooldown}s`
+                            : 'Resend confirmation link'}
                       </button>
                     )}
                   </div>
@@ -599,17 +575,14 @@ export default function AuthScreen() {
                     >
                       Full Name
                     </label>
-                    <div className="relative flex items-center">
-                      <User className="w-4 h-4 absolute left-3.5 text-[#71717A] pointer-events-none" />
-                      <input
-                        id="auth-name"
-                        type="text"
-                        value={name}
-                        onChange={handleInputChange(setName)}
-                        placeholder="e.g. Rahul Sharma"
-                        className="w-full pl-10 pr-4 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/55 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:ring-0 focus:border-[#A855F7]/65 transition-colors"
-                      />
-                    </div>
+                    <input
+                      id="auth-name"
+                      type="text"
+                      value={name}
+                      onChange={handleInputChange(setName)}
+                      placeholder="e.g. Rahul Sharma"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/55 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:ring-0 focus:border-[#A855F7]/65 transition-colors"
+                    />
                   </div>
                 )}
 
@@ -620,19 +593,16 @@ export default function AuthScreen() {
                   >
                     Email Address
                   </label>
-                  <div className="relative flex items-center">
-                    <Mail className="w-4 h-4 absolute left-3.5 text-[#71717A] pointer-events-none" />
-                    <input
-                      id="auth-email"
-                      type="text"
-                      inputMode="email"
-                      value={email}
-                      onChange={handleInputChange(setEmail)}
-                      placeholder="your.name@gmail.com"
-                      autoComplete="email"
-                      className="w-full pl-10 pr-4 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/55 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:ring-0 focus:border-[#A855F7]/65 transition-colors"
-                    />
-                  </div>
+                  <input
+                    id="auth-email"
+                    type="text"
+                    inputMode="email"
+                    value={email}
+                    onChange={handleInputChange(setEmail)}
+                    placeholder="your.name@gmail.com"
+                    autoComplete="email"
+                    className="w-full px-3.5 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/55 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:ring-0 focus:border-[#A855F7]/65 transition-colors"
+                  />
                 </div>
 
                 {mode !== 'forgot' && (
@@ -660,14 +630,13 @@ export default function AuthScreen() {
                             }`}
                           >
                             {password.length >= 6
-                              ? `✓ ${password.length} chars (valid)`
+                              ? `${password.length} chars (valid)`
                               : `${password.length}/6 chars (min 6)`}
                           </span>
                         )
                       )}
                     </div>
                     <div className="relative flex items-center">
-                      <Lock className="w-4 h-4 absolute left-3.5 text-[#71717A] pointer-events-none" />
                       <input
                         id="auth-password"
                         type={showPassword ? 'text' : 'password'}
@@ -675,15 +644,15 @@ export default function AuthScreen() {
                         onChange={handleInputChange(setPassword)}
                         placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
                         autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                        className="w-full pl-10 pr-10 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/55 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:ring-0 focus:border-[#A855F7]/65 transition-colors"
+                        className="w-full pl-3.5 pr-14 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/55 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:ring-0 focus:border-[#A855F7]/65 transition-colors"
                       />
                       <button
                         type="button"
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 text-[#A1A1AA] hover:text-[#D8B4FE] transition-colors p-1 focus:outline-none focus-visible:text-[#D8B4FE]"
+                        className="absolute right-2.5 text-[11px] font-medium text-[#A1A1AA] hover:text-[#D8B4FE] transition-colors px-1.5 py-0.5 focus:outline-none focus-visible:text-[#D8B4FE]"
                       >
-                        {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        {showPassword ? 'Hide' : 'Show'}
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-2 mt-1.5">
@@ -698,7 +667,7 @@ export default function AuthScreen() {
                             password.length >= 6 ? 'text-emerald-400' : 'text-[#A1A1AA]'
                           }`}
                         >
-                          {password.length >= 6 ? '✓ valid' : `${password.length}/6`}
+                          {password.length >= 6 ? 'valid' : `${password.length}/6`}
                         </span>
                       )}
                     </div>
@@ -720,41 +689,35 @@ export default function AuthScreen() {
                             password === confirmPassword ? 'text-emerald-400' : 'text-[#A1A1AA]'
                           }`}
                         >
-                          {password === confirmPassword ? '✓ Passwords match' : 'Must match password'}
+                          {password === confirmPassword ? 'Passwords match' : 'Must match password'}
                         </span>
                       )}
                     </div>
-                    <div className="relative flex items-center">
-                      <KeyRound className="w-4 h-4 absolute left-3.5 text-[#71717A] pointer-events-none" />
-                      <input
-                        id="auth-confirm-password"
-                        type={showPassword ? 'text' : 'password'}
-                        value={confirmPassword}
-                        onChange={handleInputChange(setConfirmPassword)}
-                        placeholder="Re-enter your password"
-                        autoComplete="new-password"
-                        className="w-full pl-10 pr-4 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/55 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:ring-0 focus:border-[#A855F7]/65 transition-colors"
-                      />
-                    </div>
+                    <input
+                      id="auth-confirm-password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={handleInputChange(setConfirmPassword)}
+                      placeholder="Re-enter your password"
+                      autoComplete="new-password"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-[8px] bg-[#0D0B12]/55 border border-white/[0.12] text-white placeholder-[#71717A] focus:outline-none focus:ring-0 focus:border-[#A855F7]/65 transition-colors"
+                    />
                   </div>
                 )}
 
                 <button
                   type="submit"
                   disabled={submitting || (mode === 'forgot' && linkCooldown > 0)}
-                  className="w-full mt-2 flex items-center justify-center gap-2 h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs sm:text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C084FC]/60 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full mt-2 flex items-center justify-center h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs sm:text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C084FC]/60 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-[#09090B]" />
-                      <span>
-                        {mode === 'forgot'
-                          ? 'Sending Reset Link...'
-                          : mode === 'login'
-                            ? 'Verifying Session...'
-                            : 'Sending Activation Link...'}
-                      </span>
-                    </>
+                    <span>
+                      {mode === 'forgot'
+                        ? 'Sending Reset Link...'
+                        : mode === 'login'
+                          ? 'Verifying Session...'
+                          : 'Sending Activation Link...'}
+                    </span>
                   ) : mode === 'forgot' ? (
                     <span>
                       {linkCooldown > 0
@@ -809,10 +772,7 @@ export default function AuthScreen() {
 
               {/* Privacy & RLS Assurance */}
               <div className="mt-4 pt-3.5 border-t border-white/[0.08] flex items-center justify-between text-[11px] text-[#A1A1AA]">
-                <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#C084FC]" />
-                  <span>Row-Level Security Active</span>
-                </span>
+                <span>Row-Level Security Active</span>
                 <span>Zero FIR Drafting</span>
               </div>
             </div>

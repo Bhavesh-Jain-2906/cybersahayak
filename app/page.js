@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Loader2, ShieldAlert } from 'lucide-react';
 import Sidebar from '@/components/sidebar/Sidebar';
 import ChatArea from '@/components/chat/ChatArea';
 import DashboardView from '@/components/dashboard/DashboardView';
@@ -27,11 +26,10 @@ export default function HomePage() {
         className="flex flex-col items-center justify-center min-h-screen w-full bg-black text-white"
         style={{ backgroundColor: '#030612', color: '#ffffff' }}
       >
-        <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 text-blue-400 mb-4 animate-pulse">
-          <ShieldAlert className="w-6 h-6" />
+        <div className="text-lg font-bold tracking-tight text-purple-300 mb-2 animate-pulse">
+          Connor
         </div>
-        <div className="flex items-center gap-2 text-sm text-blue-200">
-          <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+        <div className="text-sm text-purple-200/80">
           <span>Verifying Connor secure session...</span>
         </div>
       </div>

@@ -1,18 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  HelpCircle,
-  CheckCircle2,
-  XCircle,
-  RotateCcw,
-  Sparkles,
-  Trophy,
-  ArrowRight,
-  ShieldAlert,
-  ShieldCheck,
-  Award,
-} from 'lucide-react';
 import { QUIZ_QUESTIONS } from '@/lib/quizData';
 import { useChat } from '@/context/ChatContext';
 import ViewHeader from '@/components/layout/ViewHeader';
@@ -75,10 +63,10 @@ export default function QuizView() {
 
   const getScoreBadge = () => {
     const ratio = score / QUIZ_QUESTIONS.length;
-    if (ratio === 1) return { title: 'Cyber Defense Master 🛡️', color: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30' };
-    if (ratio >= 0.75) return { title: 'Cyber Aware Citizen 🌟', color: 'text-[#4338CA] dark:text-blue-400 bg-[#EEF2FF] dark:bg-blue-500/10 border-[#C7D2FE] dark:border-blue-500/30' };
-    if (ratio >= 0.5) return { title: 'Developing Defender ⚠️', color: 'text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30' };
-    return { title: 'High Scam Vulnerability 🚨', color: 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30' };
+    if (ratio === 1) return { title: 'Cyber Defense Master', color: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30' };
+    if (ratio >= 0.75) return { title: 'Cyber Aware Citizen', color: 'text-[#4338CA] dark:text-blue-400 bg-[#EEF2FF] dark:bg-blue-500/10 border-[#C7D2FE] dark:border-blue-500/30' };
+    if (ratio >= 0.5) return { title: 'Developing Defender', color: 'text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30' };
+    return { title: 'High Scam Vulnerability', color: 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30' };
   };
 
   return (
@@ -86,14 +74,12 @@ export default function QuizView() {
       <ViewHeader
         title="Interactive Cyber Safety Quiz"
         subtitle="Evaluate your fraud defense reflexes across 8 real-world cybercrime scenarios"
-        icon={HelpCircle}
       />
       <div className="flex-1 overflow-y-auto text-slate-900 dark:text-slate-100 p-4 md:p-8 scrollbar-thin">
         <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6366F1]/10 dark:bg-blue-500/10 text-indigo-700 dark:text-blue-400 border border-[#6366F1]/25 dark:border-blue-500/20 text-xs font-semibold">
-            <HelpCircle className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#6366F1]/10 dark:bg-blue-500/10 text-indigo-700 dark:text-blue-400 border border-[#6366F1]/25 dark:border-blue-500/20 text-xs font-semibold">
             <span>Interactive Cyber Defense Assessment</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
@@ -159,11 +145,15 @@ export default function QuizView() {
                     </div>
 
                     {isAnswered && idx === currentQ.correctIndex && (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
+                        Correct
+                      </span>
                     )}
 
                     {isAnswered && idx === selectedOption && idx !== currentQ.correctIndex && (
-                      <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                      <span className="text-[11px] font-semibold text-red-600 dark:text-red-400 shrink-0 mt-0.5">
+                        Selected
+                      </span>
                     )}
                   </button>
                 );
@@ -179,18 +169,8 @@ export default function QuizView() {
                     : 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200'
                 }`}
               >
-                <div className="font-bold flex items-center gap-1.5 mb-1">
-                  {selectedOption === currentQ.correctIndex ? (
-                    <>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                      <span>Correct!</span>
-                    </>
-                  ) : (
-                    <>
-                      <XCircle className="w-4 h-4 text-red-500" />
-                      <span>Incorrect Choice</span>
-                    </>
-                  )}
+                <div className="font-bold mb-1">
+                  {selectedOption === currentQ.correctIndex ? 'Correct!' : 'Incorrect Choice'}
                 </div>
                 <p>{currentQ.explanation}</p>
               </div>
@@ -201,10 +181,9 @@ export default function QuizView() {
               <div className="flex justify-end pt-2">
                 <button
                   onClick={handleNext}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-indigo-700 dark:from-blue-600 dark:to-indigo-600 text-white font-semibold text-xs md:text-sm hover:from-indigo-500 hover:to-indigo-600 dark:hover:from-blue-500 dark:hover:to-indigo-500 transition-all shadow-[0_6px_18px_rgba(99,102,241,0.3)] dark:shadow-cool-blue-xs"
+                  className="inline-flex items-center px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-indigo-700 dark:from-blue-600 dark:to-indigo-600 text-white font-semibold text-xs md:text-sm hover:from-indigo-500 hover:to-indigo-600 dark:hover:from-blue-500 dark:hover:to-indigo-500 transition-all shadow-[0_6px_18px_rgba(99,102,241,0.3)] dark:shadow-cool-blue-xs"
                 >
                   <span>{currentIndex + 1 === QUIZ_QUESTIONS.length ? 'View Results' : 'Next Question'}</span>
-                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             )}
@@ -212,13 +191,8 @@ export default function QuizView() {
         ) : (
           /* Results View */
           <div className="rounded-2xl bg-white dark:bg-[#030612] border border-indigo-200/75 dark:border-blue-950/70 p-6 md:p-8 shadow-[0_6px_24px_rgba(99,102,241,0.08)] dark:shadow-vanta-card text-center space-y-6">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#6366F1] to-indigo-700 dark:from-blue-600 dark:to-indigo-600 text-white flex items-center justify-center mx-auto shadow-[0_10px_28px_rgba(99,102,241,0.35)] dark:shadow-cool-blue-lg">
-              <Trophy className="w-8 h-8" />
-            </div>
-
             <div>
-              <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold mb-2 ${getScoreBadge().color}`}>
-                <Award className="w-4 h-4" />
+              <div className={`inline-flex items-center px-3 py-1 rounded-full border text-xs font-bold mb-2 ${getScoreBadge().color}`}>
                 <span>{getScoreBadge().title}</span>
               </div>
 
@@ -248,9 +222,8 @@ export default function QuizView() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 onClick={handleRestart}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-blue-900/60 text-slate-700 dark:text-blue-200 hover:bg-slate-100 dark:hover:bg-blue-950/50 font-semibold text-xs md:text-sm transition-all"
+                className="inline-flex items-center px-5 py-2.5 rounded-xl border border-slate-300 dark:border-blue-900/60 text-slate-700 dark:text-blue-200 hover:bg-slate-100 dark:hover:bg-blue-950/50 font-semibold text-xs md:text-sm transition-all"
               >
-                <RotateCcw className="w-4 h-4" />
                 <span>Retry Quiz</span>
               </button>
 
@@ -260,9 +233,8 @@ export default function QuizView() {
                     `I just completed the Cyber Safety Quiz with a score of ${score}/${QUIZ_QUESTIONS.length}. What are the most critical cyber safety rules every Indian citizen should follow?`
                   )
                 }
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-indigo-700 dark:from-blue-600 dark:to-indigo-600 text-white font-semibold text-xs md:text-sm hover:from-indigo-500 hover:to-indigo-600 dark:hover:from-blue-500 dark:hover:to-indigo-500 transition-all shadow-[0_6px_18px_rgba(99,102,241,0.3)] dark:shadow-cool-blue-xs"
+                className="inline-flex items-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-indigo-700 dark:from-blue-600 dark:to-indigo-600 text-white font-semibold text-xs md:text-sm hover:from-indigo-500 hover:to-indigo-600 dark:hover:from-blue-500 dark:hover:to-indigo-500 transition-all shadow-[0_6px_18px_rgba(99,102,241,0.3)] dark:shadow-cool-blue-xs"
               >
-                <Sparkles className="w-4 h-4" />
                 <span>Ask AI for Safety Advice</span>
               </button>
             </div>

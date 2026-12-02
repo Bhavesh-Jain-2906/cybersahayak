@@ -1,28 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-  X,
-  Moon,
-  Sun,
-  Trash2,
-  Download,
-  ShieldCheck,
-  ExternalLink,
-  User,
-  Sliders,
-  Database,
-  Info,
-  CheckCircle2,
-  Lock,
-  Cpu,
-  LogOut,
-  Mail,
-  Eye,
-  EyeOff,
-  Loader2,
-  AlertCircle,
-} from 'lucide-react';
+import { Sun, Moon, LogOut } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -171,76 +150,67 @@ export default function SettingsModal() {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-indigo-200/75 dark:border-blue-950/70">
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-[#6366F1]/10 dark:bg-blue-500/10 text-[#6366F1] dark:text-blue-400 shadow-[0_2px_10px_rgba(99,102,241,0.18)] dark:shadow-cool-blue-xs">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-slate-900 dark:text-white text-base">
-                Preferences & Profile Settings
-              </h3>
-              <p className="text-[11px] text-slate-500 dark:text-blue-300/50">
-                Tailor your cyber defense assistant and account preferences
-              </p>
-            </div>
+          <div>
+            <h3 className="font-semibold text-slate-900 dark:text-white text-base">
+              Preferences & Profile Settings
+            </h3>
+            <p className="text-[11px] text-slate-500 dark:text-blue-300/50">
+              Tailor your cyber defense assistant and account preferences
+            </p>
           </div>
           <button
             onClick={() => setIsSettingsOpen(false)}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-700 dark:hover:text-blue-200 hover:bg-indigo-50/80 dark:hover:bg-blue-950/40 transition-colors"
+            className="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-indigo-700 dark:text-slate-300 dark:hover:text-blue-200 hover:bg-indigo-50/80 dark:hover:bg-blue-950/40 transition-colors"
             aria-label="Close settings"
           >
-            <X className="w-5 h-5" />
+            Close
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-1 px-5 pt-3 pb-2 border-b border-indigo-200/70 dark:border-blue-950/40 bg-indigo-50/40 dark:bg-[#02050c]">
+        <div className="flex items-center gap-1 px-5 pt-3 pb-2 border-b border-indigo-200/70 dark:border-blue-950/40 bg-indigo-50/40 dark:bg-[#02050c] overflow-x-auto">
           <button
             onClick={() => setActiveTab('profile')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
               activeTab === 'profile'
                 ? 'bg-[#EEF2FF] dark:bg-blue-600/15 text-[#4338CA] dark:text-blue-400 border border-[#C7D2FE] dark:border-blue-500/30 font-semibold'
                 : 'text-slate-600 dark:text-blue-300/60 hover:text-indigo-700 dark:hover:text-white hover:bg-indigo-50/70 dark:hover:bg-blue-950/40'
             }`}
           >
-            <User className="w-3.5 h-3.5" />
-            <span>Profile & Account</span>
+            Profile & Account
           </button>
 
           <button
             onClick={() => setActiveTab('preferences')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
               activeTab === 'preferences'
                 ? 'bg-[#EEF2FF] dark:bg-blue-600/15 text-[#4338CA] dark:text-blue-400 border border-[#C7D2FE] dark:border-blue-500/30 font-semibold'
                 : 'text-slate-600 dark:text-blue-300/60 hover:text-indigo-700 dark:hover:text-white hover:bg-indigo-50/70 dark:hover:bg-blue-950/40'
             }`}
           >
-            <Sliders className="w-3.5 h-3.5" />
-            <span>AI Guidance</span>
+            AI Guidance
           </button>
 
           <button
             onClick={() => setActiveTab('data')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
               activeTab === 'data'
                 ? 'bg-[#EEF2FF] dark:bg-blue-600/15 text-[#4338CA] dark:text-blue-400 border border-[#C7D2FE] dark:border-blue-500/30 font-semibold'
                 : 'text-slate-600 dark:text-blue-300/60 hover:text-indigo-700 dark:hover:text-white hover:bg-indigo-50/70 dark:hover:bg-blue-950/40'
             }`}
           >
-            <Database className="w-3.5 h-3.5" />
-            <span>Data & Privacy</span>
+            Data & Privacy
           </button>
 
           <button
             onClick={() => setActiveTab('about')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
               activeTab === 'about'
                 ? 'bg-[#EEF2FF] dark:bg-blue-600/15 text-[#4338CA] dark:text-blue-400 border border-[#C7D2FE] dark:border-blue-500/30 font-semibold'
                 : 'text-slate-600 dark:text-blue-300/60 hover:text-indigo-700 dark:hover:text-white hover:bg-indigo-50/70 dark:hover:bg-blue-950/40'
             }`}
           >
-            <Info className="w-3.5 h-3.5" />
-            <span>About App</span>
+            About App
           </button>
         </div>
 
@@ -253,12 +223,9 @@ export default function SettingsModal() {
               {/* Authenticated Email Badge */}
               {user?.email && (
                 <div className="p-3 rounded-xl bg-slate-100 dark:bg-[#060a17] border border-slate-200 dark:border-blue-950 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-blue-400 shrink-0" />
-                    <div>
-                      <span className="text-[11px] text-slate-400 dark:text-blue-300/50 block">Signed in as</span>
-                      <span className="font-semibold text-slate-800 dark:text-white">{user.email}</span>
-                    </div>
+                  <div>
+                    <span className="text-[11px] text-slate-400 dark:text-blue-300/50 block">Signed in as</span>
+                    <span className="font-semibold text-slate-800 dark:text-white">{user.email}</span>
                   </div>
                   <button
                     type="button"
@@ -352,15 +319,15 @@ export default function SettingsModal() {
                     }`}
                   >
                     <Sun className="w-4 h-4 text-[#6366F1]" />
-                    <span>White & Indigo</span>
+                    <span>White & Purple</span>
                   </button>
                 </div>
               </div>
 
               <div className="pt-2 flex items-center justify-between">
                 {saveToast ? (
-                  <span className="inline-flex items-center gap-1 text-xs text-emerald-500 font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Preferences saved!
+                  <span className="text-xs text-emerald-500 font-medium">
+                    Preferences saved!
                   </span>
                 ) : <span />}
 
@@ -378,24 +345,19 @@ export default function SettingsModal() {
                 onSubmit={handleChangePassword}
                 className="pt-4 mt-4 border-t border-indigo-200/70 dark:border-blue-950/60 space-y-3"
               >
-                <div className="flex items-center gap-2">
-                  <Lock className="w-3.5 h-3.5 text-[#6366F1] dark:text-blue-400" />
-                  <h4 className="text-xs font-semibold text-slate-800 dark:text-white">
-                    Change Account Password
-                  </h4>
-                </div>
+                <h4 className="text-xs font-semibold text-slate-800 dark:text-white">
+                  Change Account Password
+                </h4>
 
                 {passwordError && (
-                  <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 dark:text-red-300 text-xs flex items-center gap-2">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{passwordError}</span>
+                  <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 dark:text-red-300 text-xs">
+                    {passwordError}
                   </div>
                 )}
 
                 {passwordSuccess && (
-                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-xs flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>{passwordSuccess}</span>
+                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-xs">
+                    {passwordSuccess}
                   </div>
                 )}
 
@@ -410,15 +372,15 @@ export default function SettingsModal() {
                       }}
                       placeholder="New password (min 6 chars)"
                       autoComplete="new-password"
-                      className="w-full px-3 pr-9 py-2 text-xs rounded-xl bg-indigo-50/40 dark:bg-[#060a14] border border-indigo-200/75 dark:border-blue-900/40 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-blue-300/40 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/40 dark:focus:ring-1 dark:focus:ring-blue-500"
+                      className="w-full px-3 pr-12 py-2 text-xs rounded-xl bg-indigo-50/40 dark:bg-[#060a14] border border-indigo-200/75 dark:border-blue-900/40 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-blue-300/40 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/40 dark:focus:ring-1 dark:focus:ring-blue-500"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPassword(!showNewPassword)}
                       aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-700 dark:hover:text-blue-200"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-500 hover:text-indigo-700 dark:text-slate-400 dark:hover:text-blue-200"
                     >
-                      {showNewPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      {showNewPassword ? 'Hide' : 'Show'}
                     </button>
                   </div>
 
@@ -439,16 +401,9 @@ export default function SettingsModal() {
                   <button
                     type="submit"
                     disabled={updatingPassword}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6366F1] to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 dark:bg-none dark:bg-blue-950/80 dark:hover:bg-blue-900/80 border border-indigo-500/30 dark:border-blue-700/50 text-white font-semibold text-xs transition-all disabled:opacity-50"
+                    className="inline-flex items-center px-4 py-2 rounded-xl bg-gradient-to-r from-[#6366F1] to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 dark:bg-none dark:bg-blue-950/80 dark:hover:bg-blue-900/80 border border-indigo-500/30 dark:border-blue-700/50 text-white font-semibold text-xs transition-all disabled:opacity-50"
                   >
-                    {updatingPassword ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Updating...</span>
-                      </>
-                    ) : (
-                      <span>Update Password</span>
-                    )}
+                    {updatingPassword ? 'Updating...' : 'Update Password'}
                   </button>
                 </div>
               </form>
@@ -541,8 +496,8 @@ export default function SettingsModal() {
               </div>
 
               <div className="p-3 rounded-xl bg-[#6366F1]/5 dark:bg-blue-500/5 border border-[#6366F1]/25 dark:border-blue-500/20 text-xs text-indigo-700 dark:text-blue-300 space-y-1">
-                <div className="font-semibold flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5" /> LangGraph Workflow Guardrails
+                <div className="font-semibold">
+                  LangGraph Workflow Guardrails
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-600 dark:text-blue-200/70">
                   Every response undergoes validation against our safety rules: no FIR drafts are ever generated, and no passwords, OTPs, or UPI PINs are ever requested.
@@ -557,9 +512,8 @@ export default function SettingsModal() {
               <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#060a17] border border-slate-200 dark:border-blue-950 text-xs space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="font-medium text-slate-800 dark:text-blue-100 flex items-center gap-1.5">
-                      <Database className="w-3.5 h-3.5 text-blue-400" />
-                      <span>Persistent Supabase PostgreSQL Storage</span>
+                    <div className="font-medium text-slate-800 dark:text-blue-100">
+                      Persistent Supabase PostgreSQL Storage
                     </div>
                     <div className="text-[11px] text-slate-400 dark:text-blue-300/40">
                       {conversations.length} conversation{conversations.length === 1 ? '' : 's'} secured with Row-Level Security
@@ -569,16 +523,15 @@ export default function SettingsModal() {
                   <button
                     onClick={handleExportData}
                     disabled={conversations.length === 0}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-blue-900/60 text-slate-700 dark:text-blue-200 hover:bg-white dark:hover:bg-blue-950/50 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-xs transition-colors"
+                    className="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-300 dark:border-blue-900/60 text-slate-700 dark:text-blue-200 hover:bg-white dark:hover:bg-blue-950/50 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-xs transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5" />
                     <span>Export JSON</span>
                   </button>
                 </div>
 
                 <div className="pt-2 border-t border-slate-200 dark:border-blue-950/60">
-                  <div className="flex items-center gap-1.5 text-slate-700 dark:text-blue-200 font-semibold mb-1">
-                    <Lock className="w-3.5 h-3.5 text-blue-400" /> Multi-User Isolation Guarantee
+                  <div className="text-slate-700 dark:text-blue-200 font-semibold mb-1">
+                    Multi-User Isolation Guarantee
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-blue-300/60 leading-relaxed">
                     Conversations and messages are bound to your unique cryptographic user ID via Supabase PostgreSQL RLS. No other user can access, read, or modify your transcripts.
@@ -613,9 +566,8 @@ export default function SettingsModal() {
                 <button
                   onClick={() => setConfirmClear(true)}
                   disabled={conversations.length === 0}
-                  className="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl border border-red-300 dark:border-red-950/80 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium transition-colors"
+                  className="w-full flex items-center justify-center p-2.5 rounded-xl border border-red-300 dark:border-red-950/80 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium transition-colors"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
                   <span>Clear All Conversation History</span>
                 </button>
               )}
@@ -626,12 +578,9 @@ export default function SettingsModal() {
           {activeTab === 'about' && (
             <div className="space-y-4">
               <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#060a17] border border-slate-200 dark:border-blue-950 text-xs space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-blue-400" />
-                  <span className="font-semibold text-slate-800 dark:text-blue-100">
-                    Connor Architecture
-                  </span>
-                </div>
+                <span className="font-semibold text-slate-800 dark:text-blue-100 block">
+                  Connor Architecture
+                </span>
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
                   <div className="p-2 rounded-lg bg-white dark:bg-black/50 border border-slate-200 dark:border-blue-950/60">
                     <span className="text-slate-400 dark:text-blue-300/40 block">Workflow Engine</span>
@@ -672,9 +621,9 @@ export default function SettingsModal() {
                       href={APP_CONFIG.officialPortal}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                      className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                     >
-                      cybercrime.gov.in <ExternalLink className="w-3 h-3" />
+                      cybercrime.gov.in
                     </a>
                   </li>
                   <li className="flex items-center justify-between">
@@ -683,9 +632,9 @@ export default function SettingsModal() {
                       href={APP_CONFIG.rbiSachetPortal}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                      className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                     >
-                      sachet.rbi.org.in <ExternalLink className="w-3 h-3" />
+                      sachet.rbi.org.in
                     </a>
                   </li>
                   <li className="flex items-center justify-between">
@@ -694,9 +643,9 @@ export default function SettingsModal() {
                       href="https://sancharsaathi.gov.in"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                      className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                     >
-                      sancharsaathi.gov.in <ExternalLink className="w-3 h-3" />
+                      sancharsaathi.gov.in
                     </a>
                   </li>
                 </ul>
@@ -707,11 +656,7 @@ export default function SettingsModal() {
 
         {/* Footer */}
         <div className="px-5 py-3 border-t border-slate-200 dark:border-blue-950/70 bg-slate-50 dark:bg-[#020409] flex items-center justify-between text-[11px] text-slate-400 dark:text-blue-300/40">
-          <div className="flex items-center gap-2">
-            <span>Connor v{APP_CONFIG.version}</span>
-            <span className="w-1 h-1 rounded-full bg-blue-500" />
-            <span>RLS Protected</span>
-          </div>
+          <span>Connor v{APP_CONFIG.version} • RLS Protected</span>
           <button
             onClick={() => setIsSettingsOpen(false)}
             className="px-3.5 py-1.5 rounded-lg bg-slate-200 dark:bg-blue-950 text-slate-700 dark:text-blue-200 font-medium hover:bg-slate-300 dark:hover:bg-blue-900 transition-colors"

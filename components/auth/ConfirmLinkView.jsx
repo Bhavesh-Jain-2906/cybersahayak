@@ -2,14 +2,6 @@
 
 import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  ArrowRight,
-  ArrowLeft,
-} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { APP_CONFIG } from '@/lib/constants';
 import styles from './AuthScreen.module.css';
@@ -150,8 +142,7 @@ export default function ConfirmLinkView() {
           />
 
           <div className="flex items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#9333EA]/[0.14] border border-[#A855F7]/25 text-[10px] font-medium tracking-wider uppercase text-[#E9D5FF]">
-              <ShieldCheck className="w-3 h-3 text-[#C084FC]" />
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#9333EA]/[0.14] border border-[#A855F7]/25 text-[10px] font-medium tracking-wider uppercase text-[#E9D5FF]">
               {APP_CONFIG.name} &bull; {meta.badge}
             </span>
           </div>
@@ -161,34 +152,28 @@ export default function ConfirmLinkView() {
 
           {!tokenHash ? (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <span>
-                  This verification link is incomplete or expired. Request a new confirmation or sign-in link from Connor.
-                </span>
+              <div className="p-3.5 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs">
+                This verification link is incomplete or expired. Request a new confirmation or sign-in link from Connor.
               </div>
               <button
                 type="button"
                 onClick={() => router.replace('/')}
-                className="w-full flex items-center justify-center gap-2 h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs transition-colors"
+                className="w-full flex items-center justify-center h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs transition-colors"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Sign In</span>
+                Back to Sign In
               </button>
             </div>
           ) : (
             <div className="space-y-4">
               {successMessage && (
-                <div className="p-3 rounded-[8px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>{successMessage}</span>
+                <div className="p-3 rounded-[8px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs">
+                  {successMessage}
                 </div>
               )}
 
               {errorMessage && (
-                <div className="p-3 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                  <span>{errorMessage}</span>
+                <div className="p-3 rounded-[8px] bg-red-500/15 border border-red-500/35 text-red-200 text-xs">
+                  {errorMessage}
                 </div>
               )}
 
@@ -197,19 +182,9 @@ export default function ConfirmLinkView() {
                   type="button"
                   onClick={handleConfirm}
                   disabled={verifying || Boolean(successMessage)}
-                  className="w-full flex items-center justify-center gap-2 h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs sm:text-[13px] transition-colors disabled:opacity-50"
+                  className="w-full flex items-center justify-center h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs sm:text-[13px] transition-colors disabled:opacity-50"
                 >
-                  {verifying ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-[#09090B]" />
-                      <span>Verifying link...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{meta.buttonLabel}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
+                  {verifying ? 'Verifying link...' : meta.buttonLabel}
                 </button>
               )}
 
@@ -219,25 +194,17 @@ export default function ConfirmLinkView() {
                     type="button"
                     onClick={() => router.replace(nextPath)}
                     disabled={signingOut}
-                    className="w-full flex items-center justify-center gap-2 h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs sm:text-[13px] transition-colors disabled:opacity-50"
+                    className="w-full flex items-center justify-center h-[42px] px-4 rounded-[8px] bg-[#F4F4F5] hover:bg-[#FAF5FF] text-[#09090B] font-medium text-xs sm:text-[13px] transition-colors disabled:opacity-50"
                   >
-                    <span>Continue to Connor (Optional)</span>
-                    <ArrowRight className="w-4 h-4" />
+                    Continue to Connor (Optional)
                   </button>
                   <button
                     type="button"
                     onClick={handleSignOutToLogin}
                     disabled={signingOut}
-                    className="w-full flex items-center justify-center gap-2 h-[40px] px-4 rounded-[8px] bg-[#181326] hover:bg-[#231B38] border border-white/[0.12] text-[#E4E4E7] font-medium text-xs transition-colors disabled:opacity-50"
+                    className="w-full flex items-center justify-center h-[40px] px-4 rounded-[8px] bg-[#181326] hover:bg-[#231B38] border border-white/[0.12] text-[#E4E4E7] font-medium text-xs transition-colors disabled:opacity-50"
                   >
-                    {signingOut ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Signing out this device...</span>
-                      </>
-                    ) : (
-                      <span>Stay Signed Out &amp; Go to Sign In</span>
-                    )}
+                    {signingOut ? 'Signing out this device...' : 'Stay Signed Out & Go to Sign In'}
                   </button>
                 </div>
               ) : (

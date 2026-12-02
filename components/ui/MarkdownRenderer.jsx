@@ -13,7 +13,7 @@ export default function MarkdownRenderer({ content = '' }) {
   const parts = content.split(/(```[\s\S]*?```)/g);
 
   return (
-    <div className="space-y-3 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+    <div className="space-y-3 text-sm leading-relaxed text-slate-800 dark:text-slate-200 min-w-0 max-w-full break-words">
       {parts.map((part, index) => {
         if (part.startsWith('```') && part.endsWith('```')) {
           // Code block
@@ -42,6 +42,12 @@ export default function MarkdownRenderer({ content = '' }) {
   );
 }
 
+const HEADING_RE = /^(#{1,4})\s+(.+)$/;
+const HR_RE = /^([-*_])\1{2,}$/;
+const TOP_ORDERED_RE = /^\d+[.)]\s+(.*)$/;
+const TOP_UNORDERED_RE = /^[-*•]\s+(.*)$/;
+const NESTED_ITEM_RE = /^\s{2,}(?:[-*•]|\d+[.)])\s+(.*)$/;
+
 function isTableSeparatorLine(line) {
   const cleaned = line.trim().replace(/^\|/, '').replace(/\|$/, '');
   const cells = cleaned.split('|');
@@ -54,64 +60,147 @@ function splitTableRow(line) {
 }
 
 /**
- * Splits a block into separate chunks so Markdown tables render cleanly even without surrounding blank lines.
+ * Parses markdown lines into headings, horizontal rules, blockquotes, tables, lists, and paragraphs
+ * even when adjacent blocks are separated by a single newline.
  */
-function splitBlockSegments(para) {
-  const rawLines = para.split('\n');
-  const segments = [];
-  let textBuf = [];
+function parseMarkdownBlocks(rawText) {
+  const rawLines = rawText.replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  let paraLines = [];
+
+  const flushParagraph = () => {
+    if (paraLines.length > 0) {
+      blocks.push({ type: 'paragraph', lines: paraLines });
+      paraLines = [];
+    }
+  };
+
   let idx = 0;
-
   while (idx < rawLines.length) {
-    const cur = rawLines[idx].trim();
-    const next = idx + 1 < rawLines.length ? rawLines[idx + 1].trim() : '';
+    const line = rawLines[idx];
+    const trimmed = line.trim();
 
-    if (cur.includes('|') && isTableSeparatorLine(next)) {
-      if (textBuf.length > 0) {
-        segments.push({ type: 'text', value: textBuf.join('\n') });
-        textBuf = [];
+    if (!trimmed) {
+      flushParagraph();
+      idx += 1;
+      continue;
+    }
+
+    const headingMatch = trimmed.match(HEADING_RE);
+    if (headingMatch) {
+      flushParagraph();
+      blocks.push({ type: 'heading', level: headingMatch[1].length, text: headingMatch[2] });
+      idx += 1;
+      continue;
+    }
+
+    if (HR_RE.test(trimmed)) {
+      flushParagraph();
+      blocks.push({ type: 'hr' });
+      idx += 1;
+      continue;
+    }
+
+    if (trimmed.startsWith('>')) {
+      flushParagraph();
+      const quoteLines = [];
+      while (idx < rawLines.length && rawLines[idx].trim().startsWith('>')) {
+        quoteLines.push(rawLines[idx].trim().replace(/^>\s?/, ''));
+        idx += 1;
       }
-      const headers = splitTableRow(rawLines[idx]);
+      blocks.push({ type: 'blockquote', lines: quoteLines });
+      continue;
+    }
+
+    const next = idx + 1 < rawLines.length ? rawLines[idx + 1].trim() : '';
+    if (trimmed.includes('|') && isTableSeparatorLine(next)) {
+      flushParagraph();
+      const headers = splitTableRow(line);
       idx += 2;
       const rows = [];
       while (idx < rawLines.length && rawLines[idx].trim().includes('|')) {
         rows.push(splitTableRow(rawLines[idx]));
         idx += 1;
       }
-      segments.push({ type: 'table', headers, rows });
+      blocks.push({ type: 'table', headers, rows });
       continue;
     }
 
-    textBuf.push(rawLines[idx]);
+    const isOrdered = TOP_ORDERED_RE.test(line);
+    const isUnordered = TOP_UNORDERED_RE.test(line);
+    if (isOrdered || isUnordered) {
+      flushParagraph();
+      const ordered = isOrdered;
+      const itemRe = ordered ? TOP_ORDERED_RE : TOP_UNORDERED_RE;
+      const items = [];
+
+      while (idx < rawLines.length) {
+        const curLine = rawLines[idx];
+        const curTrimmed = curLine.trim();
+        if (!curTrimmed) break;
+
+        const topMatch = curLine.match(itemRe);
+        if (topMatch) {
+          items.push({ text: topMatch[1], subItems: [] });
+          idx += 1;
+          continue;
+        }
+
+        const nestedMatch = curLine.match(NESTED_ITEM_RE);
+        if (nestedMatch && items.length > 0) {
+          items[items.length - 1].subItems.push(nestedMatch[1]);
+          idx += 1;
+          continue;
+        }
+
+        // Handle indented continuation lines inside the active list item
+        if (/^\s{2,}\S/.test(curLine) && items.length > 0) {
+          items[items.length - 1].text += ` ${curTrimmed}`;
+          idx += 1;
+          continue;
+        }
+
+        break;
+      }
+
+      blocks.push({ type: 'list', ordered, items });
+      continue;
+    }
+
+    paraLines.push(trimmed);
     idx += 1;
   }
 
-  if (textBuf.length > 0) {
-    segments.push({ type: 'text', value: textBuf.join('\n') });
-  }
-
-  return segments;
+  flushParagraph();
+  return blocks;
 }
 
+const HEADING_CLASSES = {
+  1: 'text-xl font-bold text-slate-900 dark:text-white mt-4 mb-2',
+  2: 'text-lg font-bold text-slate-900 dark:text-white mt-4 mb-2',
+  3: 'text-base font-semibold text-slate-900 dark:text-purple-100 mt-3.5 mb-1.5',
+  4: 'text-sm font-semibold text-slate-900 dark:text-purple-200 mt-3 mb-1',
+};
+
 function FormattedBlock({ text }) {
-  const paragraphs = text.split(/\n\s*\n/).flatMap((para) => splitBlockSegments(para));
+  const blocks = parseMarkdownBlocks(text);
 
   return (
     <>
-      {paragraphs.map((segment, pIdx) => {
-        if (segment.type === 'table') {
+      {blocks.map((block, bIdx) => {
+        if (block.type === 'table') {
           return (
             <div
-              key={pIdx}
-              className="my-3 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#120E1D]/60"
+              key={bIdx}
+              className="my-3 overflow-x-auto max-w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#120E1D]/60"
             >
               <table className="w-full text-left border-collapse text-xs md:text-[13px]">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-purple-500/10">
-                    {segment.headers.map((header, hIdx) => (
+                    {block.headers.map((header, hIdx) => (
                       <th
                         key={hIdx}
-                        className="px-3.5 py-2.5 font-semibold text-slate-800 dark:text-purple-100 whitespace-nowrap"
+                        className="px-3.5 py-2.5 font-semibold text-slate-800 dark:text-purple-100 whitespace-normal break-words"
                       >
                         {renderInline(header)}
                       </th>
@@ -119,15 +208,15 @@ function FormattedBlock({ text }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/80 dark:divide-white/10">
-                  {segment.rows.map((row, rIdx) => (
+                  {block.rows.map((row, rIdx) => (
                     <tr
                       key={rIdx}
                       className="hover:bg-slate-100/50 dark:hover:bg-white/5 transition-colors"
                     >
-                      {segment.headers.map((_, cIdx) => (
+                      {block.headers.map((_, cIdx) => (
                         <td
                           key={cIdx}
-                          className="px-3.5 py-2.5 text-slate-700 dark:text-zinc-200 align-top leading-relaxed"
+                          className="px-3.5 py-2.5 text-slate-700 dark:text-zinc-200 align-top leading-relaxed whitespace-normal break-words"
                         >
                           {renderInline(row[cIdx] || '')}
                         </td>
@@ -140,85 +229,67 @@ function FormattedBlock({ text }) {
           );
         }
 
-        const trimmed = segment.value.trim();
-        if (!trimmed) return null;
-
-        // Headings
-        if (trimmed.startsWith('### ')) {
+        if (block.type === 'heading') {
+          const HeadingTag = block.level === 1 ? 'h2' : block.level === 2 ? 'h3' : block.level === 3 ? 'h4' : 'h5';
           return (
-            <h4 key={pIdx} className="text-base font-semibold text-slate-900 dark:text-purple-100 mt-3.5 mb-1.5 flex items-center gap-1.5">
-              {renderInline(trimmed.replace(/^###\s+/, ''))}
-            </h4>
-          );
-        }
-        if (trimmed.startsWith('## ')) {
-          return (
-            <h3 key={pIdx} className="text-lg font-bold text-slate-900 dark:text-white mt-4 mb-2">
-              {renderInline(trimmed.replace(/^##\s+/, ''))}
-            </h3>
-          );
-        }
-        if (trimmed.startsWith('# ')) {
-          return (
-            <h2 key={pIdx} className="text-xl font-bold text-slate-900 dark:text-white mt-4 mb-2">
-              {renderInline(trimmed.replace(/^#\s+/, ''))}
-            </h2>
+            <HeadingTag key={bIdx} className={HEADING_CLASSES[block.level] || HEADING_CLASSES[3]}>
+              {renderInline(block.text)}
+            </HeadingTag>
           );
         }
 
-        // Horizontal Rule
-        if (trimmed === '---' || trimmed === '***') {
-          return <hr key={pIdx} className="my-3 border-slate-200 dark:border-white/10" />;
+        if (block.type === 'hr') {
+          return <hr key={bIdx} className="my-3 border-slate-200 dark:border-white/10" />;
         }
 
-        // Blockquotes
-        if (trimmed.startsWith('>')) {
-          const quoteLines = trimmed
-            .split('\n')
-            .map((l) => l.replace(/^>\s?/, ''))
-            .join(' ');
+        if (block.type === 'blockquote') {
           return (
             <blockquote
-              key={pIdx}
+              key={bIdx}
               className="border-l-4 border-[#6366F1] dark:border-purple-400 bg-indigo-50/60 dark:bg-purple-500/10 px-3.5 py-2 text-xs md:text-sm italic text-slate-700 dark:text-purple-100 rounded-r-lg"
             >
-              {renderInline(quoteLines)}
+              {block.lines.map((line, lIdx) => (
+                <React.Fragment key={lIdx}>
+                  {lIdx > 0 && <br />}
+                  {renderInline(line)}
+                </React.Fragment>
+              ))}
             </blockquote>
           );
         }
 
-        // Unordered or Ordered lists
-        const lines = trimmed.split('\n');
-        const isList = lines.every((line) => line.trim().startsWith('- ') || line.trim().startsWith('* ') || /^\d+\.\s/.test(line.trim()));
-
-        if (isList) {
-          const isOrdered = /^\d+\.\s/.test(lines[0].trim());
-          if (isOrdered) {
-            return (
-              <ol key={pIdx} className="list-decimal list-inside space-y-1.5 my-1.5 pl-1 text-slate-800 dark:text-zinc-200">
-                {lines.map((item, i) => (
-                  <li key={i}>
-                    {renderInline(item.replace(/^\d+\.\s+/, ''))}
-                  </li>
-                ))}
-              </ol>
-            );
-          }
+        if (block.type === 'list') {
+          const ListTag = block.ordered ? 'ol' : 'ul';
+          const listStyle = block.ordered ? 'list-decimal' : 'list-disc';
           return (
-            <ul key={pIdx} className="list-disc list-inside space-y-1.5 my-1.5 pl-1 text-slate-800 dark:text-zinc-200">
-              {lines.map((item, i) => (
-                <li key={i}>
-                  {renderInline(item.replace(/^[-*]\s+/, ''))}
+            <ListTag
+              key={bIdx}
+              className={`${listStyle} list-outside space-y-1.5 my-1.5 pl-5 text-slate-800 dark:text-zinc-200`}
+            >
+              {block.items.map((item, i) => (
+                <li key={i} className="leading-relaxed">
+                  <span>{renderInline(item.text)}</span>
+                  {item.subItems.length > 0 && (
+                    <ul className="list-disc list-outside space-y-1 mt-1 pl-4 text-slate-700 dark:text-zinc-300">
+                      {item.subItems.map((sub, sIdx) => (
+                        <li key={sIdx}>{renderInline(sub)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
-            </ul>
+            </ListTag>
           );
         }
 
-        // Standard Paragraph with inline formatting
         return (
-          <p key={pIdx} className="leading-relaxed">
-            {renderInline(trimmed)}
+          <p key={bIdx} className="leading-relaxed">
+            {block.lines.map((line, lIdx) => (
+              <React.Fragment key={lIdx}>
+                {lIdx > 0 && <br />}
+                {renderInline(line)}
+              </React.Fragment>
+            ))}
           </p>
         );
       })}
@@ -227,12 +298,8 @@ function FormattedBlock({ text }) {
 }
 
 function renderInline(text) {
-  // Regex to match bold, italic, inline-code, and links
   const tokens = [];
-  let remaining = text;
-
-  // Simple token parser for inline elements
-  const pattern = /(\*\*.*?\*\*|\*.*?\*|`.*?`|\[.*?\]\(.*?\))/g;
+  const pattern = /(\*\*.*?\*\*|\*[^*\n]+?\*|`[^`\n]+?`|\[[^\]]+?\]\([^)]+?\))/g;
   let match;
   let lastIndex = 0;
 
@@ -249,8 +316,8 @@ function renderInline(text) {
     } else if (m.startsWith('`') && m.endsWith('`')) {
       tokens.push({ type: 'code', val: m.slice(1, -1) });
     } else if (m.startsWith('[') && m.includes('](') && m.endsWith(')')) {
-      const parts = m.slice(1, -1).split('](');
-      tokens.push({ type: 'link', text: parts[0], url: parts[1] });
+      const splitIdx = m.lastIndexOf('](');
+      tokens.push({ type: 'link', text: m.slice(1, splitIdx), url: m.slice(splitIdx + 2, -1) });
     }
     lastIndex = pattern.lastIndex;
   }

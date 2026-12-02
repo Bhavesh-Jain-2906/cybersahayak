@@ -1,26 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  ShieldAlert,
-  ShieldCheck,
-  Users,
-  UserPlus,
-  Trash2,
-  RefreshCw,
-  Search,
-  KeyRound,
-  Mail,
-  User,
-  AlertCircle,
-  CheckCircle2,
-  Shield,
-  MessageSquare,
-  MessagesSquare,
-  Lock,
-  X,
-  Loader2,
-} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import ViewHeader from '@/components/layout/ViewHeader';
 
@@ -188,48 +168,40 @@ export default function AdminConsoleView() {
       <ViewHeader
         title="System Administrator Console"
         subtitle="Live PostgreSQL User Directory & Security Administration"
-        icon={Shield}
       />
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8 scrollbar-thin">
         <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
           {/* Header Banner */}
           <div className="rounded-2xl bg-gradient-to-r from-indigo-50 via-white to-amber-50 dark:from-amber-600/20 dark:via-blue-900/30 dark:to-indigo-950/40 border border-indigo-200/90 dark:border-amber-500/30 p-6 backdrop-blur-md shadow-[0_6px_24px_rgba(99,102,241,0.08)] dark:shadow-cool-blue flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0 dark:shadow-[0_0_15px_rgba(245,158,11,0.2)]">
-                <ShieldCheck className="w-6 h-6" />
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                  Database Administrator Hub
+                </h2>
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40">
+                  SUPER ADMIN
+                </span>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                    Database Administrator Hub
-                  </h2>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40">
-                    SUPER ADMIN
-                  </span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-blue-200/70 mt-0.5">
-                  Direct database management of registered users, conversation threads, and RLS policies.
-                </p>
-              </div>
+              <p className="text-xs text-slate-600 dark:text-blue-200/70 mt-0.5">
+                Direct database management of registered users, conversation threads, and RLS policies.
+              </p>
             </div>
 
             <div className="flex items-center gap-2 w-full md:w-auto">
               <button
                 onClick={fetchAdminData}
                 disabled={loading}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 dark:bg-slate-900/80 dark:hover:bg-slate-800 border border-indigo-200 dark:border-blue-900/40 text-indigo-700 dark:text-blue-200 text-xs font-semibold transition-all"
+                className="inline-flex items-center px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 dark:bg-slate-900/80 dark:hover:bg-slate-800 border border-indigo-200 dark:border-blue-900/40 text-indigo-700 dark:text-blue-200 text-xs font-semibold transition-all"
                 title="Refresh database records"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                <span>Refresh</span>
+                <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
               </button>
 
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6366F1] to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 dark:from-blue-600 dark:to-indigo-600 dark:hover:from-blue-500 dark:hover:to-indigo-500 text-white text-xs font-semibold shadow-[0_6px_18px_rgba(99,102,241,0.3)] dark:shadow-cool-blue transition-all"
+                className="inline-flex items-center px-4 py-2 rounded-xl bg-gradient-to-r from-[#6366F1] to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 dark:from-blue-600 dark:to-indigo-600 dark:hover:from-blue-500 dark:hover:to-indigo-500 text-white text-xs font-semibold shadow-[0_6px_18px_rgba(99,102,241,0.3)] dark:shadow-cool-blue transition-all"
               >
-                <UserPlus className="w-3.5 h-3.5" />
                 <span>Add New User</span>
               </button>
             </div>
@@ -244,19 +216,12 @@ export default function AdminConsoleView() {
                   : 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
               }`}
             >
-              <div className="flex items-center gap-2">
-                {feedback.type === 'error' ? (
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-                ) : (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                )}
-                <span>{feedback.message}</span>
-              </div>
+              <span>{feedback.message}</span>
               <button
                 onClick={() => setFeedback({ type: null, message: '' })}
-                className="text-slate-400 hover:text-white"
+                className="text-[11px] font-medium text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white"
               >
-                <X className="w-3.5 h-3.5" />
+                Close
               </button>
             </div>
           )}
@@ -264,9 +229,8 @@ export default function AdminConsoleView() {
           {/* Database Metrics Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
             <div className="p-4 rounded-xl bg-white dark:bg-[#030612] border border-slate-200 dark:border-blue-950/70 shadow-sm dark:shadow-vanta-card">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-blue-300/60">
-                <span>Total Users</span>
-                <Users className="w-4 h-4 text-blue-400" />
+              <div className="text-xs font-medium text-slate-500 dark:text-blue-300/60">
+                Total Users
               </div>
               <div className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                 {stats.totalUsers}
@@ -277,9 +241,8 @@ export default function AdminConsoleView() {
             </div>
 
             <div className="p-4 rounded-xl bg-white dark:bg-[#030612] border border-slate-200 dark:border-blue-950/70 shadow-sm dark:shadow-vanta-card">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-blue-300/60">
-                <span>Conversations</span>
-                <MessagesSquare className="w-4 h-4 text-indigo-400" />
+              <div className="text-xs font-medium text-slate-500 dark:text-blue-300/60">
+                Conversations
               </div>
               <div className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                 {stats.totalConversations}
@@ -290,9 +253,8 @@ export default function AdminConsoleView() {
             </div>
 
             <div className="p-4 rounded-xl bg-white dark:bg-[#030612] border border-slate-200 dark:border-blue-950/70 shadow-sm dark:shadow-vanta-card">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-blue-300/60">
-                <span>Total Messages</span>
-                <MessageSquare className="w-4 h-4 text-emerald-400" />
+              <div className="text-xs font-medium text-slate-500 dark:text-blue-300/60">
+                Total Messages
               </div>
               <div className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                 {stats.totalMessages}
@@ -303,9 +265,8 @@ export default function AdminConsoleView() {
             </div>
 
             <div className="p-4 rounded-xl bg-white dark:bg-[#030612] border border-slate-200 dark:border-blue-950/70 shadow-sm dark:shadow-vanta-card">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-blue-300/60">
-                <span>Security Engine</span>
-                <Lock className="w-4 h-4 text-amber-400" />
+              <div className="text-xs font-medium text-slate-500 dark:text-blue-300/60">
+                Security Engine
               </div>
               <div className="mt-2 text-base font-bold text-amber-400 truncate">
                 RLS Enforced
@@ -329,14 +290,13 @@ export default function AdminConsoleView() {
                 </p>
               </div>
 
-              <div className="relative w-full sm:w-64">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-indigo-400 dark:text-blue-400/60 pointer-events-none" />
+              <div className="w-full sm:w-64">
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by name or email..."
-                  className="w-full pl-8 pr-4 py-1.5 text-xs rounded-xl bg-indigo-50/50 dark:bg-[#060a14] border border-indigo-200/75 dark:border-blue-900/40 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-blue-300/40 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/40 dark:focus:ring-1 dark:focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 text-xs rounded-xl bg-indigo-50/50 dark:bg-[#060a14] border border-indigo-200/75 dark:border-blue-900/40 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-blue-300/40 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/40 dark:focus:ring-1 dark:focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -357,10 +317,7 @@ export default function AdminConsoleView() {
                   {loading ? (
                     <tr>
                       <td colSpan={5} className="py-12 text-center text-slate-400">
-                        <div className="flex flex-col items-center justify-center gap-2">
-                          <Loader2 className="w-5 h-5 text-[#6366F1] dark:text-blue-500 animate-spin" />
-                          <span>Loading database records...</span>
-                        </div>
+                        Loading database records...
                       </td>
                     </tr>
                   ) : filteredUsers.length === 0 ? (
@@ -376,6 +333,7 @@ export default function AdminConsoleView() {
                         u.role === 'admin' ||
                         (currentAdmin?.id && u.id === currentAdmin.id)
                       );
+                      const initial = (u.name || u.email || 'U').trim().charAt(0).toUpperCase();
                       return (
                         <tr
                           key={u.id}
@@ -390,7 +348,7 @@ export default function AdminConsoleView() {
                                     : 'bg-[#EEF2FF] dark:bg-blue-500/10 text-[#4F46E5] dark:text-blue-400 border border-[#C7D2FE] dark:border-blue-500/30'
                                 }`}
                               >
-                                {isThisAdmin ? <ShieldCheck className="w-4 h-4" /> : <User className="w-4 h-4" />}
+                                {initial}
                               </div>
                               <div className="min-w-0">
                                 <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -405,7 +363,7 @@ export default function AdminConsoleView() {
 
                           <td className="py-3 px-4">
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                 isThisAdmin
                                   ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30'
                                   : 'bg-[#EEF2FF] dark:bg-blue-500/10 text-[#4338CA] dark:text-blue-300 border border-[#C7D2FE] dark:border-blue-500/20'
@@ -429,10 +387,9 @@ export default function AdminConsoleView() {
                             ) : (
                               <button
                                 onClick={() => setDeleteConfirmUser(u)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-red-500 hover:text-red-400 hover:bg-red-500/10 border border-red-500/20 transition-all"
+                                className="inline-flex items-center px-2.5 py-1 rounded-lg text-red-500 hover:text-red-400 hover:bg-red-500/10 border border-red-500/20 transition-all"
                                 title="Remove user from database"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
                                 <span>Remove</span>
                               </button>
                             )}
@@ -456,19 +413,14 @@ export default function AdminConsoleView() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4 border-b border-slate-200 dark:border-blue-950/60 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
-                  <UserPlus className="w-4 h-4" />
-                </div>
-                <h3 className="font-semibold text-slate-900 dark:text-white text-base">
-                  Register New User in Database
-                </h3>
-              </div>
+              <h3 className="font-semibold text-slate-900 dark:text-white text-base">
+                Register New User in Database
+              </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
               >
-                <X className="w-4 h-4" />
+                Close
               </button>
             </div>
 
@@ -537,16 +489,9 @@ export default function AdminConsoleView() {
                 <button
                   type="submit"
                   disabled={formSubmitting}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-cool-blue transition-all disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-cool-blue transition-all disabled:opacity-50"
                 >
-                  {formSubmitting ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Creating...</span>
-                    </>
-                  ) : (
-                    <span>Create User</span>
-                  )}
+                  {formSubmitting ? 'Creating...' : 'Create User'}
                 </button>
               </div>
             </form>
@@ -561,9 +506,8 @@ export default function AdminConsoleView() {
             className="w-full max-w-md rounded-2xl bg-white dark:bg-[#030612] border border-red-900/50 p-6 shadow-2xl relative text-xs"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2.5 text-red-400 mb-3 font-semibold text-sm">
-              <AlertCircle className="w-5 h-5 shrink-0" />
-              <span>Confirm User Deletion from Database</span>
+            <div className="text-red-400 mb-3 font-semibold text-sm">
+              Confirm User Deletion from Database
             </div>
 
             <p className="text-slate-600 dark:text-blue-200/80 leading-relaxed mb-3">
@@ -588,16 +532,9 @@ export default function AdminConsoleView() {
                 type="button"
                 disabled={formSubmitting}
                 onClick={() => handleDeleteUser(deleteConfirmUser.id)}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold transition-all disabled:opacity-50 flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold transition-all disabled:opacity-50"
               >
-                {formSubmitting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Removing...</span>
-                  </>
-                ) : (
-                  <span>Yes, Remove from Database</span>
-                )}
+                {formSubmitting ? 'Removing...' : 'Yes, Remove from Database'}
               </button>
             </div>
           </div>

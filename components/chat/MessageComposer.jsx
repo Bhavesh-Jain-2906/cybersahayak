@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, CornerDownLeft, ShieldCheck } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
 
 export default function MessageComposer() {
@@ -47,7 +46,7 @@ export default function MessageComposer() {
       {/* Input box with frosted white-and-pink glass translucency in light mode & dark noir in dark mode */}
       <form
         onSubmit={handleSubmit}
-        className="relative flex flex-col rounded-2xl bg-gradient-to-br from-white/95 via-[#FFF3F8]/92 to-[#FCE7F3]/85 dark:bg-none dark:bg-[#0B0914]/75 backdrop-blur-xl border border-pink-200/90 dark:border-white/10 shadow-[0_10px_32px_rgba(244,114,182,0.15),0_4px_16px_rgba(168,85,247,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] focus-within:border-pink-400 focus-within:dark:border-purple-400/50 focus-within:ring-2 focus-within:ring-pink-300/35 focus-within:dark:ring-purple-500/20 transition-all duration-200"
+        className="relative flex flex-col rounded-2xl bg-gradient-to-br from-white/95 via-[#FFF3F8]/90 to-[#FCE7F3]/85 dark:bg-none dark:bg-[#0B0914]/75 backdrop-blur-xl border border-pink-200/90 dark:border-white/10 shadow-[0_10px_32px_rgba(244,114,182,0.15),0_4px_16px_rgba(168,85,247,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)] focus-within:border-pink-400 focus-within:dark:border-purple-400/50 focus-within:ring-2 focus-within:ring-pink-300/35 focus-within:dark:ring-purple-500/20 transition-all duration-200"
       >
         <div className="flex items-end gap-2 p-3">
           <textarea
@@ -65,30 +64,28 @@ export default function MessageComposer() {
           <button
             type="submit"
             disabled={!input.trim() || isLoading}
-            className={`flex items-center justify-center w-9 h-9 rounded-xl transition-all shrink-0 ${
+            className={`flex items-center justify-center px-3.5 h-9 rounded-xl text-xs font-semibold transition-all shrink-0 ${
               input.trim() && !isLoading
                 ? 'bg-gradient-to-r from-[#EC4899] via-[#C084FC] to-[#9333EA] hover:from-[#DB2777] hover:to-[#7E22CE] dark:bg-none dark:bg-[#F4F4F5] dark:hover:bg-white text-white dark:text-[#09090B] shadow-[0_6px_18px_rgba(236,72,153,0.28)] dark:shadow-none active:scale-95'
-                : 'bg-gradient-to-br from-pink-50 to-purple-50 dark:bg-none dark:bg-white/5 text-pink-400 dark:text-zinc-600 cursor-not-allowed border border-pink-200/85 dark:border-white/10'
+                : 'bg-gradient-to-br from-pink-50 to-purple-50 dark:bg-none dark:bg-white/5 text-pink-500 dark:text-zinc-500 cursor-not-allowed border border-pink-200/85 dark:border-white/10'
             }`}
             title="Send message (Enter)"
             aria-label="Send message"
           >
-            <Send className="w-4 h-4" />
+            Send
           </button>
         </div>
 
         {/* Keyboard hints & safe notice */}
         <div className="flex items-center justify-between px-3.5 py-1.5 border-t border-pink-100 dark:border-white/10 bg-gradient-to-r from-white/50 via-[#FDF2F8]/80 to-white/50 dark:bg-none rounded-b-2xl text-[11px] text-slate-600 dark:text-zinc-400">
           <div className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#DB2777] dark:text-purple-400 shrink-0" />
             <span className="hidden sm:inline">Zero-Credential Policy: Never disclose PINs, OTPs or Passwords</span>
             <span className="sm:hidden">Never share OTPs or PINs</span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="hidden sm:flex items-center gap-1.5">
             <span>Enter to send</span>
-            <CornerDownLeft className="w-2.5 h-2.5" />
-            <span className="mx-0.5">•</span>
+            <span>•</span>
             <span>Shift+Enter for newline</span>
           </div>
         </div>
