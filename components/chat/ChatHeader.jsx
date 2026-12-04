@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Menu, PanelLeftOpen, SquarePen } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { APP_CONFIG } from '@/lib/constants';
@@ -20,21 +21,22 @@ export default function ChatHeader() {
         {/* Mobile Sidebar Toggle */}
         <button
           onClick={() => setIsMobileSidebarOpen(true)}
-          className="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:text-purple-700 dark:text-purple-200/80 dark:hover:text-purple-100 hover:bg-purple-50/85 dark:hover:bg-purple-950/45 border border-purple-200/60 dark:border-white/10 lg:hidden"
+          className="p-1.5 rounded-lg text-slate-700 hover:text-purple-700 dark:text-purple-200/80 dark:hover:text-purple-100 hover:bg-purple-50/85 dark:hover:bg-purple-950/45 border border-purple-200/60 dark:border-white/10 lg:hidden transition-colors"
+          title="Open sidebar"
           aria-label="Open mobile sidebar"
         >
-          Menu
+          <Menu className="w-4 h-4" />
         </button>
 
         {/* Desktop Sidebar Toggle Button (when collapsed) */}
         {!isDesktopSidebarOpen && (
           <button
             onClick={toggleDesktopSidebar}
-            className="hidden lg:inline-flex px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:text-purple-700 dark:text-purple-200/80 dark:hover:text-purple-100 hover:bg-purple-50/85 dark:hover:bg-purple-950/45 border border-purple-200/60 dark:border-white/10 transition-colors"
-            title="Open sidebar"
-            aria-label="Open desktop sidebar"
+            className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-700 hover:text-purple-700 dark:text-purple-200/80 dark:hover:text-purple-100 hover:bg-purple-50/85 dark:hover:bg-purple-950/45 border border-purple-200/60 dark:border-white/10 transition-colors"
+            title="Show sidebar"
+            aria-label="Show sidebar"
           >
-            Sidebar
+            <PanelLeftOpen className="w-4 h-4" />
           </button>
         )}
 
@@ -69,10 +71,11 @@ export default function ChatHeader() {
         {/* New chat button on header */}
         <button
           onClick={createNewChat}
-          className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:text-[#9333EA] dark:text-purple-200/85 dark:hover:text-purple-100 hover:bg-purple-50/85 dark:hover:bg-purple-950/45 border border-purple-200/60 dark:border-white/10 transition-colors"
-          title="Start new conversation"
+          className="inline-flex items-center justify-center p-1.5 rounded-lg text-slate-700 hover:text-[#9333EA] dark:text-purple-200/85 dark:hover:text-purple-100 hover:bg-purple-50/85 dark:hover:bg-purple-950/45 border border-purple-200/60 dark:border-white/10 transition-colors"
+          title="Start new chat"
+          aria-label="New chat"
         >
-          New Chat
+          <SquarePen className="w-4 h-4" />
         </button>
       </div>
     </header>

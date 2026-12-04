@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import { PanelLeftClose, Plus, X } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
 import { useAuth } from '@/context/AuthContext';
 import ChatHistoryList from './ChatHistoryList';
@@ -59,7 +60,7 @@ export default function Sidebar() {
         }`}
       >
         {/* Header / Brand */}
-        <div className="flex items-center justify-between p-4 border-b border-transparent">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-transparent shrink-0">
           <div className="min-w-0">
             <span className="font-bold text-base tracking-tight text-slate-900 dark:text-white truncate block">
               Connor
@@ -73,32 +74,33 @@ export default function Sidebar() {
             {/* Desktop collapse button */}
             <button
               onClick={toggleDesktopSidebar}
-              className="hidden lg:inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-pink-600 dark:text-zinc-400 dark:hover:text-white hover:bg-pink-50/90 dark:hover:bg-white/10 transition-colors"
-              title="Collapse sidebar"
-              aria-label="Collapse sidebar"
+              className="hidden lg:inline-flex items-center justify-center p-1.5 rounded-lg text-slate-500 hover:text-pink-600 dark:text-zinc-400 dark:hover:text-white hover:bg-pink-50/90 dark:hover:bg-white/10 transition-colors"
+              title="Hide sidebar"
+              aria-label="Hide sidebar"
             >
-              Hide
+              <PanelLeftClose className="w-4 h-4" />
             </button>
 
             {/* Mobile close button */}
             <button
               onClick={() => setIsMobileSidebarOpen(false)}
-              className="inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-pink-600 dark:text-zinc-400 dark:hover:text-white lg:hidden"
+              className="inline-flex items-center justify-center p-1.5 rounded-lg text-slate-500 hover:text-pink-600 dark:text-zinc-400 dark:hover:text-white hover:bg-pink-50/90 dark:hover:bg-white/10 lg:hidden transition-colors"
+              title="Close sidebar"
               aria-label="Close sidebar"
             >
-              Close
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Navigation Sections */}
-        <nav aria-label="Main Navigation" className="px-3 pt-1 pb-2 space-y-1">
+        {/* Navigation Sections (never clip Admin Console on shorter screens) */}
+        <nav aria-label="Main Navigation" className="px-2.5 pt-0.5 pb-1.5 space-y-0.5 shrink-0">
           <button
             onClick={() => {
               setActiveView('chat');
               setIsMobileSidebarOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs md:text-sm font-medium transition-all border ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border ${
               activeView === 'chat'
                 ? 'bg-gradient-to-r from-white via-pink-50/95 to-purple-50/90 dark:bg-none dark:bg-[#241B35]/70 text-purple-950 dark:text-white border-pink-300/80 dark:border-purple-400/30 shadow-[0_2px_10px_rgba(244,114,182,0.14)] dark:shadow-none font-semibold'
                 : 'border-transparent text-slate-800 dark:text-zinc-400 hover:bg-pink-50/75 dark:hover:bg-white/5 hover:text-purple-950 dark:hover:text-zinc-100'
@@ -117,7 +119,7 @@ export default function Sidebar() {
               setActiveView('dashboard');
               setIsMobileSidebarOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs md:text-sm font-medium transition-all border ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border ${
               activeView === 'dashboard'
                 ? 'bg-gradient-to-r from-white via-pink-50/95 to-purple-50/90 dark:bg-none dark:bg-[#241B35]/70 text-purple-950 dark:text-white border-pink-300/80 dark:border-purple-400/30 shadow-[0_2px_10px_rgba(244,114,182,0.14)] dark:shadow-none font-semibold'
                 : 'border-transparent text-slate-800 dark:text-zinc-400 hover:bg-pink-50/75 dark:hover:bg-white/5 hover:text-purple-950 dark:hover:text-zinc-100'
@@ -128,10 +130,24 @@ export default function Sidebar() {
 
           <button
             onClick={() => {
+              setActiveView('scanner');
+              setIsMobileSidebarOpen(false);
+            }}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border ${
+              activeView === 'scanner'
+                ? 'bg-gradient-to-r from-white via-pink-50/95 to-purple-50/90 dark:bg-none dark:bg-[#241B35]/70 text-purple-950 dark:text-white border-pink-300/80 dark:border-purple-400/30 shadow-[0_2px_10px_rgba(244,114,182,0.14)] dark:shadow-none font-semibold'
+                : 'border-transparent text-slate-800 dark:text-zinc-400 hover:bg-pink-50/75 dark:hover:bg-white/5 hover:text-purple-950 dark:hover:text-zinc-100'
+            }`}
+          >
+            <span className="truncate">Link &amp; File Scanner</span>
+          </button>
+
+          <button
+            onClick={() => {
               setActiveView('awareness');
               setIsMobileSidebarOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs md:text-sm font-medium transition-all border ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border ${
               activeView === 'awareness'
                 ? 'bg-gradient-to-r from-white via-pink-50/95 to-purple-50/90 dark:bg-none dark:bg-[#241B35]/70 text-purple-950 dark:text-white border-pink-300/80 dark:border-purple-400/30 shadow-[0_2px_10px_rgba(244,114,182,0.14)] dark:shadow-none font-semibold'
                 : 'border-transparent text-slate-800 dark:text-zinc-400 hover:bg-pink-50/75 dark:hover:bg-white/5 hover:text-purple-950 dark:hover:text-zinc-100'
@@ -148,7 +164,7 @@ export default function Sidebar() {
               setActiveView('quiz');
               setIsMobileSidebarOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs md:text-sm font-medium transition-all border ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border ${
               activeView === 'quiz'
                 ? 'bg-gradient-to-r from-white via-pink-50/95 to-purple-50/90 dark:bg-none dark:bg-[#241B35]/70 text-purple-950 dark:text-white border-pink-300/80 dark:border-purple-400/30 shadow-[0_2px_10px_rgba(244,114,182,0.14)] dark:shadow-none font-semibold'
                 : 'border-transparent text-slate-800 dark:text-zinc-400 hover:bg-pink-50/75 dark:hover:bg-white/5 hover:text-purple-950 dark:hover:text-zinc-100'
@@ -167,7 +183,7 @@ export default function Sidebar() {
               setActiveView('resources');
               setIsMobileSidebarOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs md:text-sm font-medium transition-all border ${
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border ${
               activeView === 'resources'
                 ? 'bg-gradient-to-r from-white via-pink-50/95 to-purple-50/90 dark:bg-none dark:bg-[#241B35]/70 text-purple-950 dark:text-white border-pink-300/80 dark:border-purple-400/30 shadow-[0_2px_10px_rgba(244,114,182,0.14)] dark:shadow-none font-semibold'
                 : 'border-transparent text-slate-800 dark:text-zinc-400 hover:bg-pink-50/75 dark:hover:bg-white/5 hover:text-purple-950 dark:hover:text-zinc-100'
@@ -182,42 +198,39 @@ export default function Sidebar() {
                 setActiveView('admin');
                 setIsMobileSidebarOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs md:text-sm font-medium transition-all border ${
+              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all border ${
                 activeView === 'admin'
-                  ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-500/40 font-semibold shadow-sm dark:shadow-none'
-                  : 'border-transparent text-amber-800 dark:text-amber-400/80 hover:bg-amber-50/80 dark:hover:bg-amber-500/10 hover:text-amber-950 dark:hover:text-amber-300'
+                  ? 'bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300 border-red-300 dark:border-red-500/45 font-semibold shadow-sm dark:shadow-none'
+                  : 'border-transparent text-red-600 dark:text-red-400 hover:bg-red-50/80 dark:hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-300'
               }`}
             >
               <span className="truncate font-semibold">Admin Console</span>
-              <span className="ml-auto text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30">
+              <span className="ml-auto text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400 border border-red-300 dark:border-red-500/35">
                 ROOT
               </span>
             </button>
           )}
         </nav>
 
-        {/* Conversations Header */}
-        <div className="px-3 pt-2 pb-1.5">
-          <div className="border-t border-pink-200/70 dark:border-white/10 pt-2.5 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider px-1">
-            <span>Conversations</span>
+        {/* Conversations Header with simple + icon button */}
+        <div className="px-3 pt-1.5 pb-1.5 shrink-0">
+          <div className="border-t border-pink-200/70 dark:border-white/10 pt-2 flex items-center justify-between px-1">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
+              Conversations
+            </span>
+            <button
+              onClick={createNewChat}
+              className="inline-flex items-center justify-center p-1 rounded-lg text-slate-600 hover:text-pink-600 dark:text-zinc-400 dark:hover:text-white hover:bg-pink-50/90 dark:hover:bg-white/10 transition-colors"
+              title="New conversation"
+              aria-label="New conversation"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
-        {/* New Chat Action Button */}
-        <div className="px-3 pb-2">
-          <button
-            onClick={createNewChat}
-            className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-gradient-to-r from-white via-[#FDF2F8] to-[#F5F3FF] hover:from-pink-50 hover:to-purple-50 border border-pink-300/75 dark:bg-none dark:bg-[#231936]/75 dark:hover:bg-[#2E2146]/90 dark:border-purple-400/30 text-purple-950 dark:text-white font-medium text-xs shadow-[0_3px_12px_rgba(244,114,182,0.14)] dark:shadow-none transition-all duration-200 active:scale-[0.99]"
-          >
-            <span>New Conversation</span>
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono bg-white/90 dark:bg-white/10 border border-pink-200/85 dark:border-transparent rounded text-pink-700 dark:text-purple-200">
-              Ctrl+K
-            </kbd>
-          </button>
-        </div>
-
         {/* Search Conversations Input */}
-        <div className="px-3 pb-2">
+        <div className="px-3 pb-2 shrink-0">
           <div className="relative flex items-center">
             <input
               type="text"
@@ -238,7 +251,7 @@ export default function Sidebar() {
         </div>
 
         {/* Scrollable Chat History List */}
-        <div className="flex-1 overflow-y-auto px-3 scrollbar-thin">
+        <div className="flex-1 min-h-[160px] overflow-y-auto px-2.5 pb-2 scrollbar-thin">
           <ChatHistoryList />
         </div>
 

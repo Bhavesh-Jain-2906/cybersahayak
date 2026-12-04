@@ -38,14 +38,14 @@ export default function ChatHistoryList() {
   const categories = ['Today', 'Yesterday', 'Previous 7 Days', 'Previous 30 Days', 'Older'];
 
   return (
-    <div className="space-y-4 py-1">
+    <div className="space-y-3 py-1">
       {categories.map((category) => {
         const items = grouped[category];
         if (!items || items.length === 0) return null;
 
         return (
-          <div key={category} className="space-y-1">
-            <h4 className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-500">
+          <div key={category} className="space-y-0.5">
+            <h4 className="px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-500">
               {category}
             </h4>
             <div className="space-y-0.5">

@@ -13,6 +13,21 @@ const NOIR_PURPLE_PARTICLES = [
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function CascadeWords({ text, baseDelay = 0, step = 22, className = '' }) {
+  const words = text.split(' ');
+  return words.map((word, idx) => (
+    <React.Fragment key={`${word}-${idx}`}>
+      <span
+        className={`${styles.fadeCascadeWord} ${className}`.trim()}
+        style={{ '--cascade-delay': `${baseDelay + idx * step}ms` }}
+      >
+        {word}
+      </span>
+      {idx < words.length - 1 ? ' ' : ''}
+    </React.Fragment>
+  ));
+}
+
 export default function AuthScreen() {
   const {
     signInWithPassword,
@@ -368,8 +383,8 @@ export default function AuthScreen() {
   };
 
   return (
-    <div className={`${styles.authRoot} selection:bg-[#9333EA]/35 selection:text-[#F3E8FF]`}>
-      {/* Scoped 5-Layer Black Primary + Purple Secondary Animated Background */}
+    <div className={`${styles.authRoot} ${styles.minimalRound} selection:bg-[#9333EA]/35 selection:text-[#F3E8FF]`}>
+      {/* Scoped Obsidian & Luminous Purple Animated "Bends the Light" Backdrop + Floating Particles */}
       <div className={styles.gradientBackground} aria-hidden="true">
         <div
           ref={(el) => {
@@ -377,25 +392,62 @@ export default function AuthScreen() {
           }}
           className={styles.sphereParallax}
         >
-          <div className={`${styles.gradientSphere} ${styles.sphere1}`} />
+          <div className={styles.lightBeamSource} />
+          <div className={styles.lightBeamOrigin}>
+            <div className={styles.lightBeamCone} />
+            <div className={styles.lightBeamCore} />
+          </div>
         </div>
+
         <div
           ref={(el) => {
             sphereParallaxRefs.current[1] = el;
           }}
           className={styles.sphereParallax}
         >
-          <div className={`${styles.gradientSphere} ${styles.sphere2}`} />
+          <div className={styles.planetHorizon}>
+            <div className={styles.horizonHotspot} />
+            <div className={styles.horizonSentinel}>
+              <div className={styles.figureHalo} />
+              <div className={styles.figureRays} />
+              <svg
+                viewBox="0 0 64 96"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className={styles.figureSvg}
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="sentinelKeyRim" x1="18" y1="6" x2="52" y2="88" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#FFFFFF" />
+                    <stop offset="45%" stopColor="#E9D5FF" />
+                    <stop offset="100%" stopColor="#A855F7" stopOpacity="0.45" />
+                  </linearGradient>
+                </defs>
+                {/* Luminous rim-lit halo silhouette offset subtly toward top-right beam */}
+                <path
+                  d="M34 11C39 11 43 15 43 20C43 24.5 39.8 28 35.5 29L43.5 34.5C46.5 36.8 48.2 40.5 48.5 45L51 74L44.5 74L43 92H23L21.5 74L16 74L18.5 45C18.8 40.5 20.5 36.8 23.5 34.5L31.5 29C27.2 28 24 24.5 24 20C24 15 28 11 34 11Z"
+                  fill="url(#sentinelKeyRim)"
+                  opacity="0.72"
+                  transform="translate(1.4, -0.8)"
+                />
+                {/* Deep obsidian foreground silhouette */}
+                <path
+                  d="M32 12C36.8 12 40.5 15.6 40.5 20.3C40.5 24.4 37.6 27.8 33.8 28.6L41.8 34.2C44.6 36.3 46.3 39.8 46.6 44.2L49 74L42.8 74L41.2 92H22.8L21.2 74L15 74L17.4 44.2C17.7 39.8 19.4 36.3 22.2 34.2L30.2 28.6C26.4 27.8 23.5 24.4 23.5 20.3C23.5 15.6 27.2 12 32 12Z"
+                  fill="#050309"
+                />
+                {/* Razor rim highlight along crown, face, and right shoulder facing spotlight */}
+                <path
+                  d="M33.2 12.2C37.6 12.5 40.5 16 40.4 20.4C40.3 23.8 38.2 26.8 35.1 28.1M35.8 30.2L42.1 34.4C44.7 36.4 46.2 39.7 46.5 44L48.4 69"
+                  stroke="#FAF5FF"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+          </div>
         </div>
-        <div
-          ref={(el) => {
-            sphereParallaxRefs.current[2] = el;
-          }}
-          className={styles.sphereParallax}
-        >
-          <div className={`${styles.gradientSphere} ${styles.sphere3}`} />
-        </div>
-        <div className={styles.glow} />
+
         <div className={styles.gridOverlay} />
         <div className={styles.noiseOverlay} />
         <div ref={particlesContainerRef} className={styles.particlesContainer} />
@@ -404,56 +456,81 @@ export default function AuthScreen() {
       {/* Main Responsive Split-Screen Content */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-6 sm:py-10 my-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-16 items-center">
-          {/* Left Column: Cool-Purple Editorial Hero, Summary & Minimal Stat Bar */}
-          <div className="order-1 lg:col-span-7 lg:self-start lg:pt-2 lg:pr-8 text-center lg:text-left animate-fade-in">
+          {/* Left Column: Minimal Round Sans Hero with Text-Only Fade Cascade */}
+          <div className="order-1 lg:col-span-7 lg:self-start lg:pt-2 lg:pr-8 text-center lg:text-left">
             {/* Minimal Eyebrow Tag */}
             <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#9333EA]/[0.12] border border-[#A855F7]/25 backdrop-blur-md mb-6 sm:mb-7">
-              <span className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#E9D5FF]">
+              <span
+                className={`${styles.fadeCascadeItem} text-[11px] font-normal tracking-[0.14em] uppercase text-[#E9D5FF]`}
+                style={{ '--cascade-delay': '40ms' }}
+              >
                 AI Cybercrime Guidance Platform
               </span>
             </div>
 
-            <h1 className={`text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-[4.75rem] font-extrabold tracking-tight leading-[1.05] ${styles.heroHeading}`}>
-              {APP_CONFIG.name}
+            <h1 className={`${styles.minimalRoundDisplay} leading-[1.02]`}>
+              <span
+                className="block text-2xl sm:text-3xl lg:text-[2.25rem] font-light tracking-[-0.02em] text-zinc-300/95 mb-1.5"
+              >
+                <CascadeWords text="Calm defense," baseDelay={90} step={55} />
+              </span>
+              <span
+                className="block text-[3.5rem] sm:text-[4.5rem] lg:text-[5rem] xl:text-[5.5rem] leading-[0.98] tracking-[-0.03em]"
+              >
+                <CascadeWords
+                  text="Meet"
+                  baseDelay={180}
+                  step={55}
+                  className="font-semibold text-white/95"
+                />{' '}
+                <CascadeWords
+                  text={APP_CONFIG.name}
+                  baseDelay={245}
+                  step={55}
+                  className={`font-light ${styles.heroHeading} pr-2`}
+                />
+              </span>
             </h1>
 
             {/* Subtle cool-purple horizontal accent rule */}
             <div className="w-20 h-[2px] rounded-full bg-gradient-to-r from-[#A855F7] via-[#C084FC] to-transparent mx-auto lg:mx-0 my-6 sm:my-7" />
 
-            <p className={`text-lg sm:text-xl xl:text-[1.35rem] font-normal max-w-2xl mx-auto lg:mx-0 leading-[1.7] ${styles.heroSummary}`}>
-              Calm, intelligent cybercrime triage built for speed and trust. Navigate UPI fraud,
-              phishing threats, and compromised accounts with step-by-step guidance grounded in
-              Indian cyber law—keeping your conversations private and your credentials strictly yours.
+            <p className={`text-base sm:text-lg xl:text-[1.18rem] font-light max-w-2xl mx-auto lg:mx-0 leading-[1.75] ${styles.heroSummary}`}>
+              <CascadeWords
+                text="Intelligent cybercrime triage built for speed and trust. Navigate UPI fraud, phishing threats, and compromised accounts with step-by-step guidance grounded in Indian cyber law—keeping your conversations private and your credentials strictly yours."
+                baseDelay={360}
+                step={18}
+              />
             </p>
 
             {/* Clean Hairline-Separated Metric Strip (Visible on sm+ & Desktop) */}
             <div className="mt-8 sm:mt-10 pt-6 border-t border-[#A855F7]/15 hidden sm:flex flex-wrap items-center justify-center lg:justify-start gap-6 sm:gap-10 max-w-2xl mx-auto lg:mx-0">
-              <div>
-                <div className="text-lg sm:text-xl font-bold text-[#E9D5FF] tracking-tight">53+</div>
-                <div className="text-[11px] text-[#A1A1AA] uppercase tracking-wider mt-0.5">
+              <div className={styles.fadeCascadeItem} style={{ '--cascade-delay': '780ms' }}>
+                <div className={`${styles.minimalRoundDisplay} text-2xl sm:text-[1.75rem] font-semibold text-[#F3E8FF] tracking-[-0.02em] leading-none`}>53+</div>
+                <div className="text-[11px] font-light text-[#A1A1AA] uppercase tracking-[0.1em] mt-1.5">
                   IT Act Provisions
                 </div>
               </div>
               <div className="hidden sm:block h-7 w-px bg-[#A855F7]/20" />
-              <div>
-                <div className="text-lg sm:text-xl font-bold text-[#E9D5FF] tracking-tight">6-Stage</div>
-                <div className="text-[11px] text-[#A1A1AA] uppercase tracking-wider mt-0.5">
+              <div className={styles.fadeCascadeItem} style={{ '--cascade-delay': '880ms' }}>
+                <div className={`${styles.minimalRoundDisplay} text-2xl sm:text-[1.75rem] font-semibold text-[#F3E8FF] tracking-[-0.02em] leading-none`}>6-Stage</div>
+                <div className="text-[11px] font-light text-[#A1A1AA] uppercase tracking-[0.1em] mt-1.5">
                   LangGraph Triage
                 </div>
               </div>
               <div className="hidden sm:block h-7 w-px bg-[#A855F7]/20" />
-              <div>
-                <div className="text-lg sm:text-xl font-bold text-[#C084FC] tracking-tight">1930</div>
-                <div className="text-[11px] text-[#A1A1AA] uppercase tracking-wider mt-0.5">
+              <div className={styles.fadeCascadeItem} style={{ '--cascade-delay': '980ms' }}>
+                <div className={`${styles.minimalRoundDisplay} text-2xl sm:text-[1.75rem] font-medium text-[#C084FC] tracking-[-0.02em] leading-none`}>1930</div>
+                <div className="text-[11px] font-light text-[#A1A1AA] uppercase tracking-[0.1em] mt-1.5">
                   Golden Hour Ready
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Translucent Matte Card with Subtle Purple Tint & Visible Particles */}
-          <div className="order-2 lg:col-span-5 w-full max-w-md mx-auto lg:max-w-none animate-fade-in">
-            <div className="relative overflow-hidden rounded-[14px] bg-gradient-to-b from-[#171320]/[0.45] to-[#111016]/[0.52] border border-[#A855F7]/25 shadow-[0_20px_50px_rgba(0,0,0,0.72),0_0_40px_rgba(147,51,234,0.08)] p-6 sm:p-7">
+          {/* Right Column: Translucent Matte Card (steady container, subtle cascade on heading copy only) */}
+          <div className="order-2 lg:col-span-5 w-full max-w-md mx-auto lg:max-w-none">
+            <div className="relative overflow-hidden rounded-[14px] bg-gradient-to-b from-[#171320]/[0.48] to-[#0D0A14]/[0.58] backdrop-blur-md border border-[#A855F7]/25 shadow-[0_20px_50px_rgba(0,0,0,0.72),0_0_40px_rgba(147,51,234,0.08)] p-6 sm:p-7">
               {/* Subtle top hairline & soft corner ambient wash inside the card */}
               <div
                 aria-hidden="true"
@@ -464,7 +541,7 @@ export default function AuthScreen() {
                 className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#9333EA]/[0.12] blur-3xl"
               />
               {/* Editorial Header Microcopy */}
-              <div className="relative mb-5">
+              <div key={mode} className="relative mb-5">
                 {mode === 'forgot' && (
                   <button
                     type="button"
@@ -475,14 +552,20 @@ export default function AuthScreen() {
                   </button>
                 )}
 
-                <h2 className="text-lg sm:text-xl font-semibold text-white tracking-[-0.02em]">
+                <h2
+                  className={`${styles.fadeCascadeItem} ${styles.minimalRoundDisplay} text-xl sm:text-[1.45rem] font-semibold text-white tracking-[-0.025em] leading-tight`}
+                  style={{ '--cascade-delay': '80ms' }}
+                >
                   {mode === 'login'
                     ? 'Welcome back'
                     : mode === 'register'
                       ? 'Create your safe space'
                       : 'Reset your password'}
                 </h2>
-                <p className="text-xs text-[#A1A1AA] mt-1">
+                <p
+                  className={`${styles.fadeCascadeItem} text-xs text-[#A1A1AA] mt-1`}
+                  style={{ '--cascade-delay': '160ms' }}
+                >
                   {mode === 'login'
                     ? 'Sign in with your verified email address and password.'
                     : mode === 'register'

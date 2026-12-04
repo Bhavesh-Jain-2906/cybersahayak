@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { runConnorWorkflow } from '@/lib/graph';
 import { getAuthenticatedUser } from '@/lib/supabase/server';
+import { extractUploadedAttachments, readMultipartFiles } from '@/lib/files/extractAttachment';
+import { redactSensitiveSecrets } from '@/lib/security/indicatorAnalyzer';
+import { analyzeSuspiciousContentDeep } from '@/lib/security/linkThreatIntel';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,13 +39,41 @@ export async function POST(req) {
       );
     }
 
-    const body = await req.json().catch(() => null);
+    let body = null;
+    let uploadedFiles = [];
+    const contentType = req.headers.get('content-type') || '';
+
+    if (contentType.includes('multipart/form-data')) {
+      const formData = await req.formData().catch(() => null);
+      if (!formData) {
+        return NextResponse.json(
+          { success: false, error: 'Invalid multipart form payload.' },
+          { status: 400 }
+        );
+      }
+      const rawPayload = formData.get('payload');
+      if (typeof rawPayload === 'string' && rawPayload.trim()) {
+        try {
+          body = JSON.parse(rawPayload);
+        } catch {
+          body = null;
+        }
+      } else {
+        body = {
+          message: String(formData.get('message') || ''),
+          conversationId: formData.get('conversationId') || undefined,
+        };
+      }
+      uploadedFiles = await readMultipartFiles(formData, 'files');
+    } else {
+      body = await req.json().catch(() => null);
+    }
 
     if (!body || typeof body !== 'object') {
       return NextResponse.json(
         {
           success: false,
-          error: 'Invalid request body. Expected JSON object with a "message" field.',
+          error: 'Invalid request body. Expected JSON object or multipart payload.',
         },
         { status: 400 }
       );
@@ -50,20 +81,39 @@ export async function POST(req) {
 
     const { message, history = [], conversationId, clarificationsAsked = [] } = body;
 
-    // 2. Input Validation
-    if (!message || typeof message !== 'string' || !message.trim()) {
+    // 2. Process attached screenshots/documents (if provided) and validate message
+    const extraction = await extractUploadedAttachments(uploadedFiles);
+    if (extraction.errors.length > 0 && extraction.attachments.length === 0 && (!message || !String(message).trim())) {
+      return NextResponse.json(
+        { success: false, error: extraction.errors[0] },
+        { status: 400 }
+      );
+    }
+    if (extraction.errors.length > 0 && uploadedFiles.length > 0 && extraction.attachments.length === 0) {
+      return NextResponse.json(
+        { success: false, error: extraction.errors[0] },
+        { status: 400 }
+      );
+    }
+
+    const rawTypedMessage = typeof message === 'string' ? message.trim() : '';
+    const hasValidAttachments = extraction.attachments.length > 0;
+
+    if (!rawTypedMessage && !hasValidAttachments) {
       return NextResponse.json(
         {
           success: false,
-          error: 'The "message" field is required and must be a non-empty string.',
+          error: 'Please enter a message or attach a screenshot/document to analyze.',
         },
         { status: 400 }
       );
     }
 
-    const trimmedMessage = message.trim();
+    const effectiveRawMessage =
+      rawTypedMessage ||
+      `Please analyze the attached file(s) (${extraction.attachments.map((a) => a.name).join(', ')}) for potential scams, suspicious links, or security risks and guide me on what to do next.`;
 
-    if (trimmedMessage.length > 4000) {
+    if (effectiveRawMessage.length > 4000) {
       return NextResponse.json(
         {
           success: false,
@@ -72,6 +122,10 @@ export async function POST(req) {
         { status: 400 }
       );
     }
+
+    const messageRedaction = redactSensitiveSecrets(effectiveRawMessage);
+    const trimmedMessage = messageRedaction.sanitizedText;
+    const titleSeed = rawTypedMessage || extraction.attachments[0]?.name || trimmedMessage;
 
     if (history && !Array.isArray(history)) {
       return NextResponse.json(
@@ -124,9 +178,9 @@ export async function POST(req) {
       } else {
         // Not found in user's visible rows. Attempt to create with this ID.
         // If it already belongs to another user, PostgreSQL returns error 23505 (unique_violation).
-        const newTitle = trimmedMessage.length > 34
-          ? trimmedMessage.slice(0, 34) + '...'
-          : trimmedMessage;
+        const newTitle = titleSeed.length > 34
+          ? titleSeed.slice(0, 34) + '...'
+          : titleSeed;
 
         const { data: createdConv, error: createErr } = await supabase
           .from('conversations')
@@ -173,9 +227,9 @@ export async function POST(req) {
     } else {
       // No valid UUID conversation provided: generate a new one
       targetConvId = crypto.randomUUID();
-      const newTitle = trimmedMessage.length > 34
-        ? trimmedMessage.slice(0, 34) + '...'
-        : trimmedMessage;
+      const newTitle = titleSeed.length > 34
+        ? titleSeed.slice(0, 34) + '...'
+        : titleSeed;
 
       const { data: createdConv, error: createErr } = await supabase
         .from('conversations')
@@ -194,7 +248,13 @@ export async function POST(req) {
       }
     }
 
-    // 4. Save User Message in PostgreSQL (Strictly checked against RLS)
+    // 4. Save User Message in PostgreSQL (Strictly checked against RLS; binary files never stored in DB)
+    const safeAttachmentMeta = extraction.attachments.map((att) => ({
+      name: att.name,
+      kind: att.kind,
+      size: att.size,
+    }));
+
     const { data: savedUserMsg, error: userMsgErr } = await supabase
       .from('messages')
       .insert([
@@ -202,7 +262,9 @@ export async function POST(req) {
           conversation_id: targetConvId,
           role: 'user',
           content: trimmedMessage,
-          metadata: {},
+          metadata: {
+            attachments: safeAttachmentMeta,
+          },
         },
       ])
       .select('id, created_at')
@@ -219,51 +281,175 @@ export async function POST(req) {
       );
     }
 
-    // 5. Execute LangGraph.js Workflow with thread isolation
+    // 5. Run Safe Pre-Click Indicator Scan across user text + extracted attachment content
+    const combinedScanInput = [trimmedMessage, extraction.combinedText].filter(Boolean).join('\n\n');
+    const scanReport = await analyzeSuspiciousContentDeep(combinedScanInput, { timeoutMs: 2500 });
+
+    const compactScanReport = scanReport?.hasIndicators
+      ? {
+          hasIndicators: true,
+          riskScore: scanReport.riskScore,
+          riskLevel: scanReport.riskLevel,
+          riskLabel: scanReport.riskLabel,
+          urls: scanReport.urls,
+          upiIds: scanReport.upiIds,
+          smsHeaders: scanReport.smsHeaders,
+          phones: scanReport.phones,
+          findings: scanReport.findings,
+          intel: scanReport.intel || null,
+          sensitiveWarning: Boolean(scanReport.sensitiveWarning || extraction.sensitiveWarning),
+        }
+      : null;
+
+    const persistAssistantTurn = async (workflowResult) => {
+      const assistantMetadata = {
+        ragUsed: Boolean(workflowResult.ragUsed),
+        webUsed: Boolean(workflowResult.webUsed),
+        retrievedSources: workflowResult.retrievedSources || [],
+        webSources: workflowResult.webSources || [],
+        intent: workflowResult.intent,
+        clarificationsAsked: workflowResult.clarificationsAsked || [],
+        scanReport: compactScanReport,
+        attachmentsAnalyzed: safeAttachmentMeta,
+        metadata: workflowResult.metadata || {},
+      };
+
+      const { data: savedAssistantMsg } = await supabase
+        .from('messages')
+        .insert([
+          {
+            conversation_id: targetConvId,
+            role: 'assistant',
+            content: workflowResult.response,
+            metadata: assistantMetadata,
+          },
+        ])
+        .select('id, created_at')
+        .single();
+
+      await supabase
+        .from('conversations')
+        .update({ updated_at: new Date().toISOString() })
+        .eq('id', targetConvId);
+
+      return {
+        ...workflowResult,
+        scanReport: compactScanReport,
+        attachments: safeAttachmentMeta,
+        conversationId: targetConvId,
+        userMessageId: savedUserMsg?.id || null,
+        assistantMessageId: savedAssistantMsg?.id || null,
+      };
+    };
+
+    const acceptHeader = (req.headers.get('accept') || '').toLowerCase();
+    const wantsStream = Boolean(body.stream) || acceptHeader.includes('text/event-stream');
+
+    // 6a. Real-Time SSE Streaming Mode (Idea 7)
+    if (wantsStream) {
+      const encoder = new TextEncoder();
+      const graphAbort = new AbortController();
+
+      const sseStream = new ReadableStream({
+        async start(controller) {
+          let closed = false;
+          const safeClose = () => {
+            if (closed) return;
+            closed = true;
+            try {
+              controller.close();
+            } catch {}
+          };
+
+          const onClientAbort = () => {
+            graphAbort.abort();
+            safeClose();
+          };
+          req.signal?.addEventListener('abort', onClientAbort, { once: true });
+
+          const sendEvent = (eventName, payload) => {
+            if (closed || graphAbort.signal.aborted) return;
+            try {
+              const frame = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+              controller.enqueue(encoder.encode(frame));
+            } catch {
+              closed = true;
+            }
+          };
+
+          try {
+            sendEvent('meta', {
+              conversationId: targetConvId,
+              userMessageId: savedUserMsg?.id || null,
+              attachments: safeAttachmentMeta,
+              scanReport: compactScanReport,
+            });
+
+            const result = await runConnorWorkflow({
+              message: trimmedMessage,
+              history: sanitizedHistory,
+              conversationId: targetConvId,
+              clarificationsAsked: sanitizedClarifications,
+              attachmentContext: extraction.attachmentContext,
+              scanReport: scanReport?.hasIndicators ? scanReport : null,
+              signal: graphAbort.signal,
+              onStage: (stage) => sendEvent('stage', { stage }),
+              onToken: (text) => sendEvent('token', { text }),
+            });
+
+            if (graphAbort.signal.aborted) {
+              if (result?.response?.trim()) {
+                await persistAssistantTurn(result).catch(() => {});
+              }
+              safeClose();
+              return;
+            }
+
+            const finalPayload = await persistAssistantTurn(result);
+            sendEvent('done', finalPayload);
+            safeClose();
+          } catch (streamErr) {
+            if (!graphAbort.signal.aborted) {
+              console.error('[API /api/chat] Stream Error:', streamErr);
+              const safeErrorMessage =
+                streamErr?.message && !streamErr.message.includes('apiKey') && !streamErr.message.includes('sk-')
+                  ? streamErr.message
+                  : 'An unexpected error occurred while streaming your response.';
+              sendEvent('error', { error: safeErrorMessage });
+            }
+            safeClose();
+          } finally {
+            req.signal?.removeEventListener('abort', onClientAbort);
+          }
+        },
+        cancel() {
+          graphAbort.abort();
+        },
+      });
+
+      return new Response(sseStream, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          Connection: 'keep-alive',
+          'X-Accel-Buffering': 'no',
+        },
+      });
+    }
+
+    // 6b. Standard Backwards-Compatible JSON Execution
     const result = await runConnorWorkflow({
       message: trimmedMessage,
       history: sanitizedHistory,
       conversationId: targetConvId,
       clarificationsAsked: sanitizedClarifications,
+      attachmentContext: extraction.attachmentContext,
+      scanReport: scanReport?.hasIndicators ? scanReport : null,
     });
 
-    // 6. Save Assistant Response in PostgreSQL
-    const assistantMetadata = {
-      ragUsed: Boolean(result.ragUsed),
-      retrievedSources: result.retrievedSources || [],
-      intent: result.intent,
-      clarificationsAsked: result.clarificationsAsked || [],
-      metadata: result.metadata || {},
-    };
-
-    const { data: savedAssistantMsg } = await supabase
-      .from('messages')
-      .insert([
-        {
-          conversation_id: targetConvId,
-          role: 'assistant',
-          content: result.response,
-          metadata: assistantMetadata,
-        },
-      ])
-      .select('id, created_at')
-      .single();
-
-    // 7. Touch updated_at on conversation
-    await supabase
-      .from('conversations')
-      .update({ updated_at: new Date().toISOString() })
-      .eq('id', targetConvId);
-
-    return NextResponse.json(
-      {
-        ...result,
-        conversationId: targetConvId,
-        userMessageId: savedUserMsg?.id || null,
-        assistantMessageId: savedAssistantMsg?.id || null,
-      },
-      { status: 200 }
-    );
+    const jsonPayload = await persistAssistantTurn(result);
+    return NextResponse.json(jsonPayload, { status: 200 });
   } catch (error) {
     console.error('[API /api/chat] LangGraph Error:', error);
     const safeErrorMessage =

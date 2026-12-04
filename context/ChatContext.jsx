@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import {
   getConversations,
@@ -10,6 +10,50 @@ import {
 
 const ChatContext = createContext(null);
 
+async function consumeSseStream(reader, onEvent) {
+  const decoder = new TextDecoder('utf-8');
+  let buffer = '';
+
+  const processFrames = (rawChunk, flush = false) => {
+    buffer += rawChunk.replace(/\r\n/g, '\n');
+    const blocks = buffer.split('\n\n');
+    buffer = flush ? '' : blocks.pop() || '';
+
+    for (const block of blocks) {
+      if (!block.trim()) continue;
+      let eventName = 'message';
+      const dataLines = [];
+      for (const line of block.split('\n')) {
+        if (line.startsWith('event:')) {
+          eventName = line.slice(6).trim();
+        } else if (line.startsWith('data:')) {
+          dataLines.push(line.slice(5).trim());
+        }
+      }
+      if (dataLines.length === 0) continue;
+      const rawData = dataLines.join('\n');
+      let parsed = rawData;
+      try {
+        parsed = JSON.parse(rawData);
+      } catch {}
+      onEvent(eventName, parsed);
+    }
+  };
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) {
+      const tail = decoder.decode();
+      if (tail || buffer) {
+        processFrames(tail, true);
+      }
+      break;
+    }
+    const textChunk = decoder.decode(value, { stream: true });
+    processFrames(textChunk, false);
+  }
+}
+
 export function ChatProvider({ children }) {
   const { supabase, user, profile, session } = useAuth();
 
@@ -17,11 +61,14 @@ export function ChatProvider({ children }) {
   const [activeId, setActiveId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [streamingStage, setStreamingStage] = useState('');
   const [isDbLoading, setIsDbLoading] = useState(false);
   const [error, setError] = useState(null); // { message, retryPrompt, targetConvId }
+  const abortControllerRef = useRef(null);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [pendingDeleteConversation, setPendingDeleteConversation] = useState(null);
   const [activeView, setActiveView] = useState('chat'); // 'chat' | 'dashboard' | 'awareness' | 'quiz' | 'resources'
 
   const [profileSettings, setProfileSettings] = useState({
@@ -231,6 +278,24 @@ export function ChatProvider({ children }) {
     [activeId, supabase]
   );
 
+  // Request, cancel, and confirm centered Delete Chat modal actions
+  const requestDeleteConversation = useCallback((conversation) => {
+    if (conversation?.id) {
+      setPendingDeleteConversation(conversation);
+    }
+  }, []);
+
+  const cancelDeleteConversation = useCallback(() => {
+    setPendingDeleteConversation(null);
+  }, []);
+
+  const confirmDeleteConversation = useCallback(async () => {
+    if (!pendingDeleteConversation?.id) return;
+    const idToDelete = pendingDeleteConversation.id;
+    setPendingDeleteConversation(null);
+    await deleteConversation(idToDelete);
+  }, [pendingDeleteConversation, deleteConversation]);
+
   // Clear all conversations for the user
   const clearAllConversations = useCallback(async () => {
     const idsToDelete = conversations.map((c) => c.id);
@@ -264,16 +329,25 @@ export function ChatProvider({ children }) {
     setError(null);
   }, []);
 
-  // Send a user message to the live LangGraph AI backend with Supabase sync
-  const sendMessage = async (content) => {
-    if (!content || !content.trim() || isLoading) return;
+  // Abort active AI response stream cleanly
+  const stopGenerating = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+  }, []);
 
-    const trimmed = content.trim();
+  // Send a user message (optionally with uploaded files) to the live LangGraph AI backend via SSE streaming
+  const sendMessage = async (content, files = []) => {
+    const fileList = Array.isArray(files) ? files : [];
+    const hasFiles = fileList.length > 0;
+    const rawTrimmed = typeof content === 'string' ? content.trim() : '';
+
+    if ((!rawTrimmed && !hasFiles) || isLoading) return;
+
+    const trimmed =
+      rawTrimmed ||
+      `Please analyze the attached file(s) (${fileList.map((f) => f.name).join(', ')}) for potential scams, suspicious links, or security risks and guide me on what to do next.`;
     setError(null);
-
-    // Generate UUID if creating new conversation
-    const isUuid = (id) =>
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '');
 
     let targetConvId = activeId;
     let currentHistory = [];
@@ -282,12 +356,21 @@ export function ChatProvider({ children }) {
       ? crypto.randomUUID()
       : 'msg-' + Date.now() + '-user';
 
+    const optimisticAttachments = fileList.map((f) => ({
+      name: f.name,
+      size: f.size,
+      kind: f.type?.startsWith('image/') ? 'image' : 'document',
+    }));
+
     const userMessage = {
       id: tempUserMsgId,
       role: 'user',
       content: trimmed,
+      attachments: optimisticAttachments,
       createdAt: new Date().toISOString(),
     };
+
+    const titleSeed = rawTrimmed || fileList[0]?.name || trimmed;
 
     // If currently no active conversation, create one locally with UUID
     if (!targetConvId || !conversations.some((c) => c.id === targetConvId)) {
@@ -297,7 +380,7 @@ export function ChatProvider({ children }) {
 
       const newConv = {
         id: targetConvId,
-        title: generateTitle(trimmed),
+        title: generateTitle(titleSeed),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         messages: [userMessage],
@@ -315,7 +398,8 @@ export function ChatProvider({ children }) {
         existingConv &&
         existingConv.messages.length > 0 &&
         existingConv.messages[existingConv.messages.length - 1].role === 'user' &&
-        existingConv.messages[existingConv.messages.length - 1].content === trimmed;
+        existingConv.messages[existingConv.messages.length - 1].content === trimmed &&
+        !hasFiles;
 
       if (!isAlreadyLastMsg) {
         setConversations((prev) =>
@@ -332,59 +416,40 @@ export function ChatProvider({ children }) {
       }
     }
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
     setIsLoading(true);
+    setStreamingStage(hasFiles ? 'Inspecting files & pre-click links...' : 'Connecting to Connor...');
 
-    try {
-      const activeConv = conversations.find((c) => c.id === targetConvId);
-      const priorClarifications = activeConv?.clarificationsAsked || [];
+    const tempAssistantMsgId = 'stream-' + Date.now() + '-assistant';
+    let insertedStreamingMsg = false;
+    let streamedText = '';
+    let streamMeta = {
+      conversationId: targetConvId,
+      userMessageId: tempUserMsgId,
+      attachments: optimisticAttachments,
+      scanReport: null,
+    };
 
-      // Format previous history for API request
-      const formattedHistory = currentHistory
-        .filter((m) => m && (m.role === 'user' || m.role === 'assistant'))
-        .map((m) => ({
-          role: m.role,
-          content: m.content,
-        }));
+    const applyFinalAssistantPayload = (data) => {
+      const actualConvId = data.conversationId || streamMeta.conversationId || targetConvId;
 
-      // Prepare headers with Supabase Auth token
-      const headers = {
-        'Content-Type': 'application/json',
-      };
-      if (session?.access_token) {
-        headers['Authorization'] = `Bearer ${session.access_token}`;
-      }
-
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          message: trimmed,
-          conversationId: targetConvId,
-          history: formattedHistory,
-          clarificationsAsked: priorClarifications,
-        }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || `Server responded with status ${res.status}`);
-      }
-
-      const actualConvId = data.conversationId || targetConvId;
-
-      const assistantMessage = {
-        id: data.assistantMessageId || ('msg-' + Date.now() + '-assistant'),
+      const finalAssistantMsg = {
+        id: data.assistantMessageId || tempAssistantMsgId,
         role: 'assistant',
         content: data.response,
+        isStreaming: false,
         createdAt: new Date().toISOString(),
         ragUsed: Boolean(data.ragUsed),
+        webUsed: Boolean(data.webUsed),
         retrievedSources: data.retrievedSources || [],
+        webSources: data.webSources || [],
+        scanReport: data.scanReport || streamMeta.scanReport || null,
+        attachmentsAnalyzed: data.attachments || streamMeta.attachments || [],
         intent: data.intent,
         metadata: data.metadata,
       };
 
-      // Append assistant message and record clarifications
       setConversations((prev) =>
         prev.map((c) => {
           if (c.id === targetConvId || c.id === actualConvId) {
@@ -392,18 +457,29 @@ export function ChatProvider({ children }) {
               ? Array.from(new Set([...(c.clarificationsAsked || []), ...data.clarificationsAsked]))
               : c.clarificationsAsked || [];
 
-            // Replace temp user message ID if server provided one
-            const updatedMessages = (c.messages || []).map((m) =>
-              m.id === tempUserMsgId && data.userMessageId
-                ? { ...m, id: data.userMessageId }
-                : m
-            );
+            const updatedMessages = (c.messages || []).map((m) => {
+              if (m.id === tempUserMsgId || m.id === streamMeta.userMessageId) {
+                return {
+                  ...m,
+                  id: data.userMessageId || m.id,
+                  attachments: Array.isArray(data.attachments) ? data.attachments : m.attachments,
+                };
+              }
+              if (m.id === tempAssistantMsgId) {
+                return finalAssistantMsg;
+              }
+              return m;
+            });
+
+            const finalMessages = updatedMessages.some((m) => m.id === finalAssistantMsg.id)
+              ? updatedMessages
+              : [...updatedMessages, finalAssistantMsg];
 
             return {
               ...c,
               id: actualConvId,
               updatedAt: new Date().toISOString(),
-              messages: [...updatedMessages, assistantMessage],
+              messages: finalMessages,
               clarificationsAsked: nextClarifications,
             };
           }
@@ -414,24 +490,213 @@ export function ChatProvider({ children }) {
       if (actualConvId !== targetConvId) {
         setActiveId(actualConvId);
       }
+    };
 
-      setIsLoading(false);
+    try {
+      const activeConv = conversations.find((c) => c.id === targetConvId);
+      const priorClarifications = activeConv?.clarificationsAsked || [];
+
+      const formattedHistory = currentHistory
+        .filter((m) => m && (m.role === 'user' || m.role === 'assistant'))
+        .map((m) => ({
+          role: m.role,
+          content: m.content,
+        }));
+
+      const headers = {
+        Accept: 'text/event-stream',
+      };
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      }
+
+      let res;
+      if (hasFiles) {
+        const formData = new FormData();
+        formData.append(
+          'payload',
+          JSON.stringify({
+            message: rawTrimmed,
+            conversationId: targetConvId,
+            history: formattedHistory,
+            clarificationsAsked: priorClarifications,
+            stream: true,
+          })
+        );
+        fileList.forEach((f) => formData.append('files', f));
+        res = await fetch('/api/chat', {
+          method: 'POST',
+          headers,
+          body: formData,
+          signal: controller.signal,
+        });
+      } else {
+        headers['Content-Type'] = 'application/json';
+        res = await fetch('/api/chat', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            message: trimmed,
+            conversationId: targetConvId,
+            history: formattedHistory,
+            clarificationsAsked: priorClarifications,
+            stream: true,
+          }),
+          signal: controller.signal,
+        });
+      }
+
+      const resContentType = (res.headers.get('content-type') || '').toLowerCase();
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Server responded with status ${res.status}`);
+      }
+
+      if (resContentType.includes('text/event-stream') && res.body) {
+        const reader = res.body.getReader();
+        let receivedDoneEvent = false;
+        let streamErrorMsg = '';
+
+        await consumeSseStream(reader, (eventName, payload) => {
+          if (eventName === 'meta' && payload && typeof payload === 'object') {
+            streamMeta = {
+              conversationId: payload.conversationId || targetConvId,
+              userMessageId: payload.userMessageId || tempUserMsgId,
+              attachments: Array.isArray(payload.attachments) ? payload.attachments : optimisticAttachments,
+              scanReport: payload.scanReport || null,
+            };
+
+            setConversations((prev) =>
+              prev.map((c) => {
+                if (c.id !== targetConvId && c.id !== streamMeta.conversationId) return c;
+                return {
+                  ...c,
+                  id: streamMeta.conversationId,
+                  messages: (c.messages || []).map((m) =>
+                    m.id === tempUserMsgId
+                      ? { ...m, id: streamMeta.userMessageId, attachments: streamMeta.attachments }
+                      : m
+                  ),
+                };
+              })
+            );
+          } else if (eventName === 'stage' && payload?.stage) {
+            setStreamingStage(payload.stage);
+          } else if (eventName === 'token' && typeof payload?.text === 'string' && payload.text.length > 0) {
+            streamedText += payload.text;
+            const currentText = streamedText;
+            const firstChunk = !insertedStreamingMsg;
+            insertedStreamingMsg = true;
+
+            setConversations((prev) =>
+              prev.map((c) => {
+                if (c.id !== targetConvId && c.id !== streamMeta.conversationId) return c;
+                const msgs = c.messages || [];
+                if (firstChunk && !msgs.some((m) => m.id === tempAssistantMsgId)) {
+                  return {
+                    ...c,
+                    messages: [
+                      ...msgs,
+                      {
+                        id: tempAssistantMsgId,
+                        role: 'assistant',
+                        content: currentText,
+                        isStreaming: true,
+                        scanReport: streamMeta.scanReport,
+                        attachmentsAnalyzed: streamMeta.attachments,
+                        createdAt: new Date().toISOString(),
+                      },
+                    ],
+                  };
+                }
+                return {
+                  ...c,
+                  messages: msgs.map((m) =>
+                    m.id === tempAssistantMsgId
+                      ? { ...m, content: currentText, scanReport: streamMeta.scanReport || m.scanReport }
+                      : m
+                  ),
+                };
+              })
+            );
+          } else if (eventName === 'done' && payload && typeof payload === 'object') {
+            receivedDoneEvent = true;
+            applyFinalAssistantPayload(payload);
+          } else if (eventName === 'error') {
+            streamErrorMsg = payload?.error || 'Response stream failed.';
+          }
+        });
+
+        if (streamErrorMsg) {
+          throw new Error(streamErrorMsg);
+        }
+
+        if (!receivedDoneEvent && !controller.signal.aborted && streamedText) {
+          applyFinalAssistantPayload({
+            response: streamedText,
+            conversationId: streamMeta.conversationId,
+            userMessageId: streamMeta.userMessageId,
+            attachments: streamMeta.attachments,
+            scanReport: streamMeta.scanReport,
+          });
+        }
+      } else {
+        // Fallback standard JSON parsing
+        const data = await res.json().catch(() => ({}));
+        if (!data.success) {
+          throw new Error(data.error || `Server responded with status ${res.status}`);
+        }
+        applyFinalAssistantPayload(data);
+      }
     } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) {
+        // User intentionally stopped generation: finalize any partial text cleanly without showing an error
+        setConversations((prev) =>
+          prev.map((c) => {
+            if (c.id !== targetConvId && c.id !== streamMeta.conversationId) return c;
+            return {
+              ...c,
+              messages: (c.messages || []).map((m) =>
+                m.id === tempAssistantMsgId ? { ...m, isStreaming: false } : m
+              ),
+            };
+          })
+        );
+      } else {
+        // Clean up empty streaming placeholder if an error occurred before finishing
+        setConversations((prev) =>
+          prev.map((c) => {
+            if (c.id !== targetConvId && c.id !== streamMeta.conversationId) return c;
+            return {
+              ...c,
+              messages: (c.messages || []).filter((m) => m.id !== tempAssistantMsgId || Boolean(m.content?.trim())),
+            };
+          })
+        );
+        setError({
+          message: err.message || 'Failed to connect to Connor AI assistant.',
+          retryPrompt: rawTrimmed,
+          retryFiles: fileList,
+          targetConvId: targetConvId,
+        });
+      }
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
       setIsLoading(false);
-      setError({
-        message: err.message || 'Failed to connect to Connor AI assistant.',
-        retryPrompt: trimmed,
-        targetConvId: targetConvId,
-      });
+      setStreamingStage('');
     }
   };
 
   // Retry failed prompt
   const retryLastMessage = useCallback(() => {
-    if (!error || !error.retryPrompt) return;
-    const promptToRetry = error.retryPrompt;
+    if (!error || (!error.retryPrompt && !error.retryFiles?.length)) return;
+    const promptToRetry = error.retryPrompt || '';
+    const filesToRetry = error.retryFiles || [];
     setError(null);
-    sendMessage(promptToRetry);
+    sendMessage(promptToRetry, filesToRetry);
   }, [error, sendMessage]);
 
   // Start chat with prompt
@@ -455,16 +720,22 @@ export function ChatProvider({ children }) {
       searchQuery,
       setSearchQuery,
       isLoading,
+      streamingStage,
       isDbLoading,
       error,
       clearError,
       retryLastMessage,
+      stopGenerating,
       isMobileSidebarOpen,
       setIsMobileSidebarOpen,
       isDesktopSidebarOpen,
       toggleDesktopSidebar,
       isSettingsOpen,
       setIsSettingsOpen,
+      pendingDeleteConversation,
+      requestDeleteConversation,
+      cancelDeleteConversation,
+      confirmDeleteConversation,
       activeView,
       setActiveView,
       profileSettings,
@@ -490,14 +761,20 @@ export function ChatProvider({ children }) {
       activeConversation,
       searchQuery,
       isLoading,
+      streamingStage,
       isDbLoading,
       error,
       clearError,
       retryLastMessage,
+      stopGenerating,
       isMobileSidebarOpen,
       isDesktopSidebarOpen,
       toggleDesktopSidebar,
       isSettingsOpen,
+      pendingDeleteConversation,
+      requestDeleteConversation,
+      cancelDeleteConversation,
+      confirmDeleteConversation,
       activeView,
       profileSettings,
       updateProfileSettings,

@@ -56,6 +56,13 @@ export default function DashboardView() {
               </button>
 
               <button
+                onClick={() => setActiveView('scanner')}
+                className="inline-flex items-center px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 dark:bg-blue-500/30 dark:hover:bg-blue-500/40 border border-white/25 text-white font-semibold text-xs md:text-sm transition-all active:scale-95"
+              >
+                <span>Scan Link / File</span>
+              </button>
+
+              <button
                 onClick={() => setActiveView('quiz')}
                 className="inline-flex items-center px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 dark:bg-blue-500/30 dark:hover:bg-blue-500/40 border border-white/25 text-white font-semibold text-xs md:text-sm transition-all active:scale-95"
               >

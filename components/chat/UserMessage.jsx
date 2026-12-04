@@ -2,9 +2,11 @@
 
 import React, { useState, memo } from 'react';
 import { formatMessageTime } from '@/lib/dateUtils';
+import { formatFileSize } from '@/lib/fileUploadHelpers';
 
 function UserMessage({ message }) {
   const [copied, setCopied] = useState(false);
+  const attachments = message?.attachments || message?.metadata?.attachments || [];
 
   const handleCopy = () => {
     if (!message?.content) return;
@@ -27,6 +29,21 @@ function UserMessage({ message }) {
 
         {/* Message Bubble */}
         <div className="relative rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#A855F7] via-purple-500 to-purple-600 dark:bg-none dark:bg-[#231936]/80 dark:backdrop-blur-md dark:border dark:border-purple-400/25 text-white dark:text-zinc-100 px-4 py-3 text-sm leading-relaxed shadow-[0_8px_22px_rgba(168,85,247,0.22)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+          {attachments.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {attachments.map((att, idx) => (
+                <span
+                  key={idx}
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/20 dark:bg-white/10 border border-white/25 text-[11px] font-medium"
+                >
+                  <span>{att.name}</span>
+                  {att.size ? (
+                    <span className="text-[10px] opacity-85">({formatFileSize(att.size)})</span>
+                  ) : null}
+                </span>
+              ))}
+            </div>
+          )}
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
 
           {/* Copy Button */}

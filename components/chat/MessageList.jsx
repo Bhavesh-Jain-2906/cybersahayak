@@ -8,15 +8,74 @@ import AssistantMessage from './AssistantMessage';
 import LoadingIndicator from './LoadingIndicator';
 
 export default function MessageList() {
-  const { activeConversation, isLoading, error, clearError, retryLastMessage } = useChat();
-  const bottomRef = useRef(null);
+  const { activeConversation, activeId, isLoading, streamingStage, error, clearError, retryLastMessage } = useChat();
+  const containerRef = useRef(null);
+  const messageRefs = useRef(new Map());
+  const prevStateRef = useRef({ convId: null, count: 0, lastRole: null, wasLoading: false });
+  const userScrolledDuringTurnRef = useRef(false);
+  const prevObservedScrollTopRef = useRef(0);
 
   const messages = activeConversation?.messages || [];
+  const hasStreamingMessage = messages.some((m) => m.isStreaming);
+  const lastMsg = messages.length > 0 ? messages[messages.length - 1] : null;
+  const lastContentLen = lastMsg?.content?.length || 0;
 
-  // Auto-scroll to bottom on new message, loading state, or error state change
+  // Detect manual upward scrollbar drag so programmatic downward scroll never fights user reading
+  const handleContainerScroll = () => {
+    const el = containerRef.current;
+    if (!el) return;
+    const currentTop = el.scrollTop;
+    if (currentTop < prevObservedScrollTopRef.current - 6) {
+      userScrolledDuringTurnRef.current = true;
+    }
+    prevObservedScrollTopRef.current = currentTop;
+  };
+
+  // Smart chat scroll anchoring:
+  // - When the user sends a prompt or an error shows, scroll cleanly to show their message & loading/retry indicator.
+  // - When Connor begins or finishes an assistant reply, align up to the TOP of that reply (and stop there so Step 1 stays in view).
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, isLoading, error]);
+    const el = containerRef.current;
+    if (!el) return;
+
+    const prev = prevStateRef.current;
+    const convChanged = prev.convId !== activeId;
+    const countChanged = prev.count !== messages.length;
+    const lastRole = lastMsg?.role || null;
+    const startedLoading = !prev.wasLoading && isLoading;
+
+    if (convChanged || (countChanged && lastRole === 'user') || startedLoading) {
+      userScrolledDuringTurnRef.current = false;
+    }
+
+    prevStateRef.current = {
+      convId: activeId,
+      count: messages.length,
+      lastRole,
+      wasLoading: isLoading,
+    };
+
+    if (userScrolledDuringTurnRef.current) return;
+
+    if (error || (isLoading && !hasStreamingMessage) || lastRole === 'user') {
+      const targetTop = Math.max(0, el.scrollHeight - el.clientHeight);
+      el.scrollTo({ top: targetTop, behavior: convChanged ? 'auto' : 'smooth' });
+      return;
+    }
+
+    if (lastRole === 'assistant' && lastMsg?.id) {
+      const msgNode = messageRefs.current.get(lastMsg.id);
+      if (msgNode) {
+        const anchorTarget = Math.max(0, msgNode.offsetTop - 16);
+        // If user already sits at or below Connor's response start (e.g. reading further down), never yank them back
+        if (!convChanged && el.scrollTop >= anchorTarget) return;
+
+        const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+        const desiredTop = Math.max(0, Math.min(anchorTarget, maxScroll));
+        el.scrollTo({ top: desiredTop, behavior: convChanged || hasStreamingMessage ? 'auto' : 'smooth' });
+      }
+    }
+  }, [activeId, messages.length, lastMsg?.id, lastMsg?.role, lastContentLen, hasStreamingMessage, isLoading, error]);
 
   if (messages.length === 0 && !error) {
     return (
@@ -27,15 +86,37 @@ export default function MessageList() {
   }
 
   return (
-    <div className="relative z-10 flex-1 overflow-y-auto py-4 space-y-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800">
-      {messages.map((message) => {
-        if (message.role === 'user') {
-          return <UserMessage key={message.id} message={message} />;
-        }
-        return <AssistantMessage key={message.id} message={message} />;
-      })}
+    <div
+      ref={containerRef}
+      onScroll={handleContainerScroll}
+      onWheel={() => {
+        userScrolledDuringTurnRef.current = true;
+      }}
+      onTouchMove={() => {
+        userScrolledDuringTurnRef.current = true;
+      }}
+      className="relative z-10 flex-1 overflow-y-auto py-4 space-y-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800"
+    >
+      {messages.map((message) => (
+        <div
+          key={message.id}
+          ref={(node) => {
+            if (node) {
+              messageRefs.current.set(message.id, node);
+            } else {
+              messageRefs.current.delete(message.id);
+            }
+          }}
+        >
+          {message.role === 'user' ? (
+            <UserMessage message={message} />
+          ) : (
+            <AssistantMessage message={message} />
+          )}
+        </div>
+      ))}
 
-      {isLoading && <LoadingIndicator />}
+      {isLoading && !hasStreamingMessage && <LoadingIndicator stageText={streamingStage} />}
 
       {/* Error State Banner with Retry */}
       {error && (
@@ -77,7 +158,7 @@ export default function MessageList() {
         </div>
       )}
 
-      <div ref={bottomRef} className="h-4" />
+      <div className="h-4" />
     </div>
   );
 }

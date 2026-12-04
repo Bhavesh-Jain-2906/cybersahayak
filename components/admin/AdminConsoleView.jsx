@@ -179,7 +179,7 @@ export default function AdminConsoleView() {
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                   Database Administrator Hub
                 </h2>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400 border border-red-300 dark:border-red-500/40">
                   SUPER ADMIN
                 </span>
               </div>
@@ -344,7 +344,7 @@ export default function AdminConsoleView() {
                               <div
                                 className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                                   isThisAdmin
-                                    ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-500/40'
+                                    ? 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400 border border-red-300 dark:border-red-500/40'
                                     : 'bg-[#EEF2FF] dark:bg-blue-500/10 text-[#4F46E5] dark:text-blue-400 border border-[#C7D2FE] dark:border-blue-500/30'
                                 }`}
                               >
@@ -365,7 +365,7 @@ export default function AdminConsoleView() {
                             <span
                               className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                 isThisAdmin
-                                  ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30'
+                                  ? 'bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-400 border border-red-300 dark:border-red-500/35'
                                   : 'bg-[#EEF2FF] dark:bg-blue-500/10 text-[#4338CA] dark:text-blue-300 border border-[#C7D2FE] dark:border-blue-500/20'
                               }`}
                             >

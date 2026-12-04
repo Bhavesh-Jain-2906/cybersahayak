@@ -4,11 +4,13 @@ import React from 'react';
 import Sidebar from '@/components/sidebar/Sidebar';
 import ChatArea from '@/components/chat/ChatArea';
 import DashboardView from '@/components/dashboard/DashboardView';
+import ScannerView from '@/components/scanner/ScannerView';
 import AwarenessView from '@/components/awareness/AwarenessView';
 import QuizView from '@/components/quiz/QuizView';
 import ResourcesView from '@/components/resources/ResourcesView';
 import AdminConsoleView from '@/components/admin/AdminConsoleView';
 import SettingsModal from '@/components/modals/SettingsModal';
+import DeleteConversationModal from '@/components/modals/DeleteConversationModal';
 import AuthScreen from '@/components/auth/AuthScreen';
 import UpdatePasswordView from '@/components/auth/UpdatePasswordView';
 import BlackHoleBackground from '@/components/chat/BlackHoleBackground';
@@ -17,7 +19,7 @@ import { useAuth } from '@/context/AuthContext';
 
 export default function HomePage() {
   const { activeView } = useChat();
-  const { user, loading, isRecoveryMode } = useAuth();
+  const { user, loading, isRecoveryMode, isAdmin } = useAuth();
 
   // Loading state while checking auth session (with fallback styles)
   if (loading) {
@@ -59,14 +61,18 @@ export default function HomePage() {
       <main className="relative z-10 flex-1 flex flex-col h-full overflow-hidden">
         {activeView === 'chat' && <ChatArea />}
         {activeView === 'dashboard' && <DashboardView />}
+        {activeView === 'scanner' && <ScannerView />}
         {activeView === 'awareness' && <AwarenessView />}
         {activeView === 'quiz' && <QuizView />}
         {activeView === 'resources' && <ResourcesView />}
-        {activeView === 'admin' && <AdminConsoleView />}
+        {activeView === 'admin' && isAdmin && <AdminConsoleView />}
       </main>
 
       {/* Settings & Profile Modal */}
       <SettingsModal />
+
+      {/* Centered Delete Chat Confirmation Modal */}
+      <DeleteConversationModal />
     </div>
   );
 }
