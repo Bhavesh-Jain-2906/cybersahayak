@@ -248,6 +248,97 @@ export async function POST(req) {
 }
 
 /**
+ * PATCH /api/admin/users
+ * Admin endpoint to promote an existing citizen user to Administrator (or manage role safely).
+ */
+export async function PATCH(req) {
+  try {
+    const { user, errorResponse } = await requireAdmin(req);
+    if (errorResponse) return errorResponse;
+
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ success: false, error: 'Invalid request body.' }, { status: 400 });
+    }
+
+    const userId = String(body.userId || '').trim();
+    const role = body.role === 'user' ? 'user' : body.role === 'admin' ? 'admin' : null;
+
+    if (!userId || !role) {
+      return NextResponse.json(
+        { success: false, error: 'Valid userId and role ("admin" or "user") are required.' },
+        { status: 400 }
+      );
+    }
+
+    const serviceClient = getServiceRoleClient();
+    if (!serviceClient?.auth?.admin) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Role updates require SUPABASE_SERVICE_ROLE_KEY on the server.',
+        },
+        { status: 503 }
+      );
+    }
+
+    const { data: targetData, error: fetchErr } = await serviceClient.auth.admin.getUserById(userId);
+    if (fetchErr || !targetData?.user) {
+      return NextResponse.json(
+        { success: false, error: fetchErr?.message || 'Target user account not found.' },
+        { status: 404 }
+      );
+    }
+
+    const targetUser = targetData.user;
+    if (role !== 'admin' && (userId === user.id || isConfiguredAdminEmail(targetUser.email))) {
+      return NextResponse.json(
+        { success: false, error: 'Cannot revoke privileges from an active or root System Administrator.' },
+        { status: 400 }
+      );
+    }
+
+    const { data: updatedData, error: updateErr } = await serviceClient.auth.admin.updateUserById(
+      userId,
+      {
+        app_metadata: {
+          ...(targetUser.app_metadata || {}),
+          role,
+          isAdmin: role === 'admin',
+        },
+      }
+    );
+
+    if (updateErr) {
+      return NextResponse.json(
+        { success: false, error: updateErr.message || 'Failed to update user role.' },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      message:
+        role === 'admin'
+          ? `${targetUser.email || 'User'} promoted to Administrator (effective on their next token refresh or sign-in).`
+          : `${targetUser.email || 'User'} updated to Citizen / User.`,
+      user: {
+        id: updatedData.user.id,
+        email: updatedData.user.email,
+        isAdmin: role === 'admin',
+        role,
+      },
+    });
+  } catch (error) {
+    console.error('[Admin API] Error in PATCH /api/admin/users:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Internal server error.' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
  * DELETE /api/admin/users
  * Admin endpoint to remove a user from the database and wipe their chat history.
  */
